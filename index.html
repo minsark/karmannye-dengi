@@ -1,0 +1,1372 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#fdf8ea">
+<title>Карманные деньги — игра про копилку и мечту</title>
+<style>
+:root{
+  --paper:#fdf8ea; --grid:#d5e6f6; --ink:#1e1a33;
+  --yellow:#ffd43b; --pink:#ff9ebb; --mint:#7fe3bb; --blue:#8ec5ff;
+  --orange:#ffb35c; --violet:#c3adff; --red:#ff6b6b; --r:20px;
+}
+*{box-sizing:border-box;margin:0}
+html{-webkit-text-size-adjust:100%}
+body{
+  font-family:ui-rounded,"SF Pro Rounded","Nunito","Varela Round","Segoe UI",system-ui,sans-serif;
+  color:var(--ink); font-size:17px; line-height:1.38; min-height:100dvh;
+  background-color:var(--paper);
+  background-image:linear-gradient(var(--grid) 1.5px,transparent 1.5px),linear-gradient(90deg,var(--grid) 1.5px,transparent 1.5px);
+  background-size:26px 26px;
+}
+@media (min-width:760px){
+  body::before{content:"";position:fixed;top:0;bottom:0;left:calc(50% - 320px);width:2px;background:#ff8f8f;opacity:.75;pointer-events:none}
+}
+#app{max-width:540px;margin:0 auto;padding:12px 16px calc(48px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:14px}
+button{font:inherit;color:inherit;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:focus-visible,input:focus-visible{outline:3px solid #3b6cff;outline-offset:3px}
+
+.box{background:#fff;border:3px solid var(--ink);border-radius:var(--r);box-shadow:5px 5px 0 var(--ink)}
+
+/* верхняя строка */
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.logo{background:none;border:0;cursor:pointer;font-size:1.05rem;padding:6px 2px;display:flex;align-items:center;gap:8px}
+.logo b{font-weight:900;background:linear-gradient(transparent 58%,var(--yellow) 58%);padding:0 3px}
+.logo .face{font-size:1.5rem}
+.icon{width:44px;height:44px;border:3px solid var(--ink);border-radius:14px;background:#fff;box-shadow:3px 3px 0 var(--ink);cursor:pointer;font-size:1.15rem}
+.icon:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+
+/* показатели */
+.hud{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stat{position:relative;padding:8px 10px 9px;border-radius:16px;box-shadow:4px 4px 0 var(--ink)}
+.stat small{display:block;font-size:.72rem;font-weight:800;letter-spacing:.03em;text-transform:uppercase;opacity:.7}
+.stat strong{display:block;font-size:1.12rem;font-weight:900;white-space:nowrap}
+.stat.w{background:#fff3c4}.stat.p{background:#ffe0ea}.stat.m{background:#dff7ec}
+.delta{position:absolute;right:6px;top:-12px;font-weight:900;font-size:.85rem;padding:1px 8px;border-radius:999px;border:2px solid var(--ink);animation:floatUp 1.8s ease-out forwards;pointer-events:none}
+.delta.up{background:var(--mint)}.delta.down{background:var(--pink)}
+@keyframes floatUp{0%{opacity:0;transform:translateY(10px) scale(.8)}15%{opacity:1;transform:translateY(0) scale(1.06)}75%{opacity:1}100%{opacity:0;transform:translateY(-12px)}}
+
+.goal{padding:10px 14px 12px;border-radius:16px;box-shadow:4px 4px 0 var(--ink)}
+.goal .row{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-weight:800;font-size:.95rem;margin-bottom:6px}
+.goal .row span:last-child{white-space:nowrap;font-weight:900}
+.bar{height:16px;border:3px solid var(--ink);border-radius:999px;background:#fff;overflow:hidden}
+.bar i{display:block;height:100%;background:repeating-linear-gradient(45deg,var(--pink) 0 10px,#ffbdd0 10px 20px);transition:width .6s cubic-bezier(.2,.9,.3,1)}
+.weeks{display:flex;gap:6px;margin-top:9px;align-items:center;font-size:.78rem;font-weight:800}
+.weeks i{flex:1;height:8px;border:2px solid var(--ink);border-radius:999px;background:#fff}
+.weeks i.done{background:var(--ink)}.weeks i.now{background:var(--yellow)}
+
+/* карточка */
+.card{padding:20px 18px 18px;animation:pop .3s cubic-bezier(.2,1.4,.4,1)}
+@keyframes pop{from{opacity:0;transform:scale(.95) rotate(-1.2deg)}to{opacity:1;transform:none}}
+.tag{display:inline-block;font-size:.8rem;font-weight:800;padding:3px 11px;border:2px solid var(--ink);border-radius:999px;transform:rotate(-2deg);background:var(--yellow)}
+.t-T{background:var(--pink)}.t-E{background:var(--mint)}.t-U{background:var(--orange)}.t-S{background:var(--blue)}.t-M{background:var(--violet)}.t-F{background:var(--yellow)}
+.count{float:right;font-size:.8rem;font-weight:800;opacity:.6;padding-top:4px}
+.big{font-size:64px;line-height:1.05;margin:12px 0 4px}
+h1{font-size:2.3rem;line-height:1.05;font-weight:900;letter-spacing:-.01em}
+h1 em{font-style:normal;background:linear-gradient(transparent 55%,var(--yellow) 55%);padding:0 4px}
+h2{font-size:1.45rem;line-height:1.15;font-weight:900;margin-bottom:8px}
+h3{font-size:1rem;font-weight:900;margin:18px 0 8px}
+.card p{margin-bottom:10px}
+.choices{display:flex;flex-direction:column;gap:11px;margin-top:16px}
+
+.btn{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;font-weight:800;
+  border:3px solid var(--ink);border-radius:16px;background:#fff;padding:13px 14px;box-shadow:4px 4px 0 var(--ink);cursor:pointer;
+  transition:transform .08s,box-shadow .08s,background .15s}
+.btn:hover{background:#fffbe6}
+.btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
+.btn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none;background:#f1efe8}
+.btn.primary{background:var(--yellow);justify-content:center;text-align:center;font-weight:900;font-size:1.05rem;margin-top:16px}
+.btn.primary:hover{background:#ffdd5e}
+.btn.win{background:var(--mint)}
+.btn small{display:block;font-weight:700;font-size:.78rem;opacity:.7;margin-top:2px}
+.chip{flex:none;font-size:.82rem;font-weight:900;padding:3px 9px;border-radius:999px;border:2px solid var(--ink);background:var(--paper);white-space:nowrap}
+.chip.minus{background:#ffd9d9}.chip.plus{background:#c9f5e0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 12px}
+.note{background:#fff3c4;border:2px dashed var(--ink);border-radius:14px;padding:9px 12px;font-size:.93rem;font-weight:700}
+.note.bad{background:#ffe3e3}
+.lesson{background:#e9f4ff;border:2px solid var(--ink);border-radius:14px;padding:10px 12px;font-weight:800;font-size:.95rem;margin-top:4px}
+.picked{font-size:.85rem;font-weight:800;opacity:.6;margin-bottom:6px}
+
+/* понедельник */
+.saver{margin:14px 0 2px;text-align:center}
+.saver output{display:block;font-size:2.3rem;font-weight:900;line-height:1}
+.saver .cap{font-size:.8rem;font-weight:800;opacity:.65;margin-bottom:6px}
+input[type=range]{width:100%;height:40px;accent-color:#ff5c8a;cursor:pointer}
+.quick{display:flex;gap:8px;justify-content:center}
+.mini{border:2px solid var(--ink);border-radius:999px;background:#fff;padding:7px 14px;font-weight:800;font-size:.88rem;cursor:pointer;box-shadow:2px 2px 0 var(--ink)}
+.mini:active{transform:translate(2px,2px);box-shadow:none}
+
+/* старт */
+.hero-row{display:flex;gap:8px;flex-wrap:wrap}
+.hero{width:54px;height:54px;font-size:1.7rem;border:3px solid var(--ink);border-radius:50%;background:#fff;cursor:pointer;box-shadow:3px 3px 0 var(--ink);transition:transform .1s}
+.hero[aria-pressed=true]{background:var(--yellow);transform:translateY(-4px) rotate(-6deg)}
+.goal-opt{align-items:center}
+.goal-opt .em{font-size:2rem;flex:none}
+.goal-opt .lbl{flex:1}
+.goal-opt[aria-pressed=true]{background:var(--mint)}
+.rules{list-style:none;padding:0;display:grid;gap:8px;margin-top:12px}
+.rules li{display:flex;gap:10px;align-items:flex-start;font-weight:700;font-size:.95rem}
+.rules li span{flex:none;font-size:1.25rem;line-height:1.2}
+
+/* итоги */
+.list{list-style:none;padding:0;display:grid;gap:8px}
+.list li{display:flex;justify-content:space-between;gap:12px;font-weight:700;border-bottom:2px dotted #c9c3ae;padding-bottom:6px}
+.list li b{white-space:nowrap;font-weight:900}
+.list li.plus b{color:#0d7a4d}.list li.minus b{color:#c22f3d}
+.stars{display:flex;gap:10px;margin:14px 0 6px}
+.star{flex:1;text-align:center;border:3px solid var(--ink);border-radius:16px;padding:8px 4px 9px;background:#fff3c4;font-size:.74rem;font-weight:800;line-height:1.2}
+.star span{display:block;font-size:2rem;line-height:1.1}
+.star.off{background:#f1efe8;opacity:.6}.star.off span{filter:grayscale(1)}
+.rank{font-size:1.2rem;font-weight:900;text-align:center;margin:10px 0 2px}
+.tips{padding-left:0;list-style:none;display:grid;gap:8px}
+.tips li{background:#e9f4ff;border:2px solid var(--ink);border-radius:14px;padding:9px 12px;font-weight:700;font-size:.93rem}
+
+/* профиль героя */
+.pf-top{display:flex;gap:16px;align-items:center}
+.avatar{position:relative;flex:none;width:86px;height:86px;border:4px solid var(--ink);border-radius:50%;display:grid;place-items:center;font-size:2.8rem;line-height:1;background:var(--ring,#fff);box-shadow:4px 4px 0 var(--ink)}
+.avatar .acc{position:absolute;top:-12px;right:-14px;font-size:1.7rem;transform:rotate(14deg)}
+.avatar .lvl{position:absolute;bottom:-9px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;font-size:.72rem;font-weight:900;padding:2px 9px;border-radius:999px;white-space:nowrap}
+.pf-info{flex:1;min-width:0}
+.pf-info .hello{font-size:.85rem;font-weight:800;opacity:.65}
+.pf-info b{display:block;font-size:1.3rem;font-weight:900;line-height:1.15;margin-bottom:7px}
+.pf-info small{display:block;font-size:.78rem;font-weight:700;opacity:.7;margin-top:5px}
+.bar.xp i{background:repeating-linear-gradient(45deg,var(--yellow) 0 10px,#ffe58a 10px 20px)}
+.profile .hero-row{margin-top:18px}
+.skills{display:grid;gap:9px}
+.skill{display:grid;grid-template-columns:132px 1fr 30px;gap:8px;align-items:center;font-weight:800;font-size:.9rem}
+.skill .bar{height:13px;border-width:2px}
+.skill .bar i{background:var(--mint)}
+.skill b{text-align:right;font-weight:900}
+.shelf{display:flex;gap:8px;flex-wrap:wrap}
+.shelf span{width:50px;height:50px;display:grid;place-items:center;font-size:1.6rem;border:2px solid var(--ink);border-radius:14px;background:#fff3c4}
+.shelf span.empty{border-style:dashed;background:transparent;opacity:.4;filter:grayscale(1)}
+.badges{list-style:none;padding:0;display:grid;gap:7px}
+.badges li{border:2px solid var(--ink);border-radius:14px;padding:7px 11px;font-size:.88rem;font-weight:700;background:#dff7ec}
+.badges li b{font-weight:900}
+.badges li.locked{background:transparent;border-style:dashed;opacity:.6}
+details.more{margin-top:16px}
+details.more summary{cursor:pointer;font-weight:900;list-style:none;display:flex;justify-content:space-between;align-items:center;border:2px solid var(--ink);border-radius:14px;padding:9px 12px;background:var(--paper)}
+details.more summary::-webkit-details-marker{display:none}
+details.more summary::after{content:"▾";font-size:1.1rem}
+details.more[open] summary::after{content:"▴"}
+.reward{border:3px solid var(--ink);border-radius:16px;background:#fff3c4;padding:14px;margin:16px 0 4px}
+.reward .rw-top{display:flex;align-items:center;gap:16px}
+.reward .rw-top>div:last-child{flex:1;font-weight:800;font-size:.95rem}
+.reward .avatar{width:62px;height:62px;font-size:2rem;border-width:3px;box-shadow:3px 3px 0 var(--ink)}
+.reward .avatar .acc{font-size:1.25rem;top:-10px;right:-11px}
+.reward .lvup{margin-top:10px;font-weight:900;font-size:.95rem;background:var(--mint);border:2px solid var(--ink);border-radius:12px;padding:8px 10px}
+
+/* квест */
+.phone{border:3px solid var(--ink);border-radius:18px;background:#eef3ff;margin:14px 0 4px;overflow:hidden}
+.ph-head{display:flex;align-items:center;gap:10px;padding:9px 12px;background:#fff;border-bottom:3px solid var(--ink)}
+.ph-head .ava{width:38px;height:38px;flex:none;display:grid;place-items:center;font-size:1.25rem;border:2px solid var(--ink);border-radius:50%;background:var(--yellow)}
+.ph-head b{display:block;font-weight:900;line-height:1.15}
+.ph-head small{font-size:.75rem;font-weight:700;opacity:.65}
+.ph-body{display:flex;flex-direction:column;gap:8px;padding:12px}
+.bub{max-width:88%;padding:8px 12px;border:2px solid var(--ink);border-radius:16px;font-weight:700;font-size:.95rem;overflow-wrap:anywhere}
+.bub.in{align-self:flex-start;background:#fff;border-bottom-left-radius:4px}
+.bub.out{align-self:flex-end;background:var(--mint);border-bottom-right-radius:4px}
+.bub.act{align-self:flex-end;background:transparent;border-style:dashed;font-style:italic;font-size:.88rem}
+.signs{display:flex;flex-wrap:wrap;gap:9px}
+.sign{border:2px solid var(--ink);border-radius:999px;background:#fff;padding:8px 13px;font-weight:800;font-size:.9rem;cursor:pointer;box-shadow:2px 2px 0 var(--ink);text-align:left}
+.sign[aria-pressed=true]{background:var(--yellow)}
+.sign:disabled{cursor:default;box-shadow:none}
+.sign.ok{background:var(--mint)}
+.sign.miss{background:#fff;border-style:dashed}
+.sign.bad{background:#ffd9d9;text-decoration:line-through}
+.tips li.missed{background:#fff;border-style:dashed}
+
+.confetti i{position:fixed;top:-24px;width:11px;height:15px;border:2px solid var(--ink);border-radius:3px;z-index:9;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(112vh) rotate(760deg)}}
+
+@media (max-width:380px){body{font-size:16px}.stat strong{font-size:1rem}.big{font-size:54px}h1{font-size:2rem}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.delta{opacity:1}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<noscript><p style="padding:24px">Для игры нужен JavaScript.</p></noscript>
+
+<script>
+(() => {
+'use strict';
+
+const WEEKS = 6, ALLOWANCE = 500, INTEREST = 0.05, DEBT_RATE = 0.2;
+const app = document.getElementById('app');
+
+const fmt = n => Math.round(n).toLocaleString('ru-RU') + ' ₽';
+const rnd = a => a[Math.floor(Math.random() * a.length)];
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+const HEROES = ['🦊', '🐼', '🐸', '🦁', '🐙', '🦄'];
+const GOALS = [
+  { id: 'headphones', emoji: '🎧', name: 'Беспроводные наушники', price: 2000, level: 'Легко' },
+  { id: 'skate', emoji: '🛹', name: 'Скейтборд', price: 2600, level: 'Средне' },
+  { id: 'scooter', emoji: '🛴', name: 'Трюковой самокат', price: 3200, level: 'Сложно' },
+];
+const TAGS = { T: 'Хочется!', E: 'Можно заработать', U: 'Ой!', S: 'Сообщение', M: 'Как поступить?', F: 'Помнишь?' };
+
+const LESSONS = {
+  payself: 'Сначала отложи, потом трать — так деньги не разбегаются.',
+  interest: 'Деньги, которые лежат в копилке, могут расти сами.',
+  wait24: 'Правило 24 часов: захотелось внезапно — подожди до завтра.',
+  want: 'Хотеть и нуждаться — разные вещи.',
+  balance: 'Радости тоже нужны в бюджете, иначе случается срыв.',
+  checkout: 'Мелочи у кассы лежат там не случайно.',
+  lottery: 'В лотерее почти всегда выигрывает организатор.',
+  earn: 'Деньги можно не только получить, но и заработать.',
+  nego: 'О цене своей работы можно договариваться.',
+  risk: 'Где можно заработать, там можно и потерять.',
+  cushion: 'Держи запас на неожиданности — они точно случатся.',
+  scam: 'Настоящий приз не просит денег вперёд, а банк не спрашивает коды.',
+  compare: 'Одна и та же вещь в разных местах стоит по-разному. Сравнивай.',
+  sale: 'Скидка — не экономия, если вещь не была нужна.',
+  quality: 'Дешёвое иногда выходит дороже.',
+  lend: 'Давай в долг столько, сколько не страшно потерять.',
+  subs: '«Бесплатная» подписка потом списывает деньги. Читай мелкий шрифт.',
+  debt: 'Долг возвращают с добавкой — занимать дорого.',
+};
+
+/* ---------- события ---------- */
+const lendFollow = amount => () => Math.random() < 0.75
+  ? { cat: 'F', emoji: '🤝', title: 'Тимур вернул долг', text: 'В понедельник Тимур первым делом подошёл к тебе.',
+      choices: [{ t: 'Отлично!', gain: amount, mood: 4, kind: 'back', res: 'Тимур вернул всё и угостил жвачкой. С ним можно иметь дело.' }] }
+  : { cat: 'F', emoji: '🤷', title: 'Тимур разводит руками', text: '«Слушай, пока не могу отдать. Как-нибудь потом, ладно?»',
+      choices: [{ t: 'Эх…', mood: -5, lost: amount, lesson: 'lend', res: 'Деньги, похоже, уплыли. Давать в долг стоит столько, сколько не страшно потерять.' }] };
+
+const CARDS = [
+  /* --- соблазны --- */
+  { id: 'icecream', cat: 'T', emoji: '🍦', title: 'Мороженое после школы', text: 'Друзья идут к киоску. Жара, а там — фисташковое.', choices: [
+    { t: 'Обычный рожок', cost: 80, mood: 10, kind: 'fun', lesson: 'balance', res: 'Вкусно и недорого. Маленькие радости в бюджете — это нормально.' },
+    { t: 'Гигант с тремя топпингами', cost: 220, mood: 13, kind: 'fun', res: 'Объеденье! Правда, топпинги стоили как ещё два рожка.' },
+    { t: 'Пройти мимо', mood: -4, res: '80 ₽ остались при тебе. Немного грустно, зато мечта ближе.' },
+  ] },
+  { id: 'skin', cat: 'T', emoji: '🎮', title: 'Редкий скин', text: 'В любимой игре акция: золотой скин дракона. На экране тикает таймер: «Только сегодня!»', choices: [
+    { t: 'Купить, пока не исчез', cost: 300, mood: 12, kind: 'fun', lesson: 'wait24', res: 'Скин твой! А через неделю акцию повторили… Таймер нужен, чтобы ты не успел подумать.' },
+    { t: 'Подождать до завтра', mood: -2, lesson: 'wait24', res: 'Наутро скин уже не казался таким нужным. Правило 24 часов сработало.' },
+  ] },
+  { id: 'bubbletea', cat: 'T', emoji: '🧋', title: 'Бабл-ти', text: 'После кружка все берут бабл-ти с шариками тапиоки.', choices: [
+    { t: 'Большой стакан', cost: 290, mood: 12, kind: 'fun', res: 'Шарики смешно стреляют через трубочку. Дорогое удовольствие, но ты это знал.' },
+    { t: 'Маленький стакан', cost: 170, mood: 9, kind: 'fun', res: 'Вкус тот же, а цена меньше. Неплохой ход.' },
+    { t: 'Попить воды из бутылки', mood: -4, res: 'Вода бесплатная. Шарики, наверное, приснятся.' },
+  ] },
+  { id: 'cinema', cat: 'T', emoji: '🎬', title: 'Новый фильм', text: 'Весь класс собирается в кино на выходных.', choices: [
+    { t: 'Билет и комбо с попкорном', cost: 650, mood: 20, kind: 'fun', res: 'Попкорн в кино стоит почти как сам билет. Зато было громко и весело.' },
+    { t: 'Только билет', cost: 350, mood: 16, kind: 'fun', res: 'Фильм — огонь. Перекусил дома и сберёг 300 ₽.' },
+    { t: 'Позвать друзей к себе на киновечер', cost: 60, mood: 12, kind: 'fun', lesson: 'balance', res: 'Чипсы за 60 ₽, фильм дома, все хохотали. Весело — не значит дорого.' },
+    { t: 'Не пойти', mood: -8, res: 'В понедельник все обсуждали фильм, а ты слушал.' },
+  ] },
+  { id: 'checkout', cat: 'T', emoji: '🥑', title: 'Штучка у кассы', text: 'Стоишь в очереди, а у кассы лежит сквиш-авокадо с глазами. Он смотрит прямо на тебя.', choices: [
+    { t: 'Купить авокадо', cost: 150, mood: 6, kind: 'fun', lesson: 'checkout', res: 'Авокадо прожил в рюкзаке три дня и потерялся. Товары у кассы лежат там не случайно.' },
+    { t: 'Отвернуться', mood: -2, lesson: 'checkout', res: 'Ты выдержал взгляд авокадо. 150 ₽ спасены.' },
+  ] },
+  { id: 'case', cat: 'T', emoji: '📱', title: 'Чехол с котиком', text: 'В ларьке новые чехлы: котик-космонавт. Твой старый чехол ещё целый.', choices: [
+    { t: 'Купить новый', cost: 400, mood: 9, kind: 'fun', res: 'Котик-космонавт прекрасен. Старый чехол отправился в ящик к двум предыдущим.' },
+    { t: 'Оставить старый', mood: -3, lesson: 'want', res: 'Старый чехол служит дальше. Хотеть и нуждаться — разные вещи.' },
+  ] },
+  { id: 'canteen', cat: 'T', emoji: '🥐', title: 'Большая перемена', text: 'В буфете очередь. В животе урчит.', choices: [
+    { t: 'Чипсы и газировка', cost: 180, mood: 7, kind: 'fun', res: 'Вкусно, но через час снова захотелось есть.' },
+    { t: 'Булочка и чай', cost: 70, mood: 6, kind: 'fun', res: 'Сытно и недорого.' },
+    { t: 'Съесть бутерброд из дома', mood: 2, res: 'Мамин бутерброд не подвёл. 0 ₽ — лучшая цена.' },
+  ] },
+  { id: 'fair', cat: 'T', emoji: '🎡', title: 'Ярмарка в парке', text: 'В парке карусели и лотерея «Выиграй огромного медведя!»', choices: [
+    { t: 'Прокатиться на карусели', cost: 200, mood: 14, kind: 'fun', res: 'Ветер в лицо, визг, восторг. Деньги ушли на впечатление — и оно того стоило.' },
+    { t: 'Купить лотерейный билет', cost: 150, kind: 'fun', lesson: 'lottery', chance: 0.12,
+      win: { mood: 22, res: 'Невероятно — ты выиграл медведя! Так везёт примерно одному из десяти.' },
+      lose: { mood: -4, res: '«Без выигрыша». Как и у девяти человек перед тобой. В лотерее почти всегда выигрывает организатор.' } },
+    { t: 'Просто погулять', mood: 3, res: 'Сахарную вату понюхал бесплатно. Гулять весело и так.' },
+  ] },
+  { id: 'cards', cat: 'T', emoji: '🃏', title: 'Карточки с монстрами', text: 'Вышла новая серия коллекционных карточек. Тебе не хватает трёх редких.', choices: [
+    { t: 'Коробка из 10 пакетиков', cost: 600, mood: 13, kind: 'fun', res: 'Девять повторок и одна редкая. Теперь у тебя очень много одинаковых слизней.' },
+    { t: 'Один пакетик', cost: 120, mood: 8, kind: 'fun', res: 'Попалась одна новая. Неплохо!' },
+    { t: 'Обменяться повторками с другом', mood: 7, res: 'Обменял двух слизней на редкого дракона. Бесплатно!' },
+  ] },
+  { id: 'trend', cat: 'T', emoji: '👽', title: 'Все уже купили', text: 'Полкласса ходит со светящимися брелоками-пришельцами. «А у тебя почему нет?»', choices: [
+    { t: 'Купить такой же', cost: 200, mood: 8, kind: 'fun', lesson: 'want', res: 'Через неделю все забыли про пришельцев и увлеклись другим. Мода проходит быстро.' },
+    { t: 'Обойтись без брелока', mood: -5, res: 'Немного обидно. Но через неделю про брелоки никто не вспомнил.' },
+  ] },
+
+  /* --- заработок --- */
+  { id: 'dog', cat: 'E', emoji: '🐕', title: 'Такса Плюшка', text: 'Соседка тётя Галя уезжает на день и просит выгулять таксу Плюшку. Платит 200 ₽.', choices: [
+    { t: 'Погулять с Плюшкой', gain: 200, mood: 4, lesson: 'earn', res: 'Плюшка облаяла всех голубей и была счастлива. Ты тоже: 200 ₽ заработаны.' },
+    { t: 'Отказаться', res: 'Плюшку выгулял кто-то другой.' },
+  ] },
+  { id: 'toys', cat: 'E', emoji: '📦', title: 'Старые игрушки', text: 'В шкафу коробка игрушек, в которые ты не играешь года два. Мама предлагает продать их через объявление.', choices: [
+    { t: 'Продать', gain: 350, mood: -2, lesson: 'earn', res: 'Робота было немного жаль. Но он уехал к малышу, а ты получил 350 ₽.' },
+    { t: 'Оставить на память', mood: 1, res: 'Робот остался с тобой. Пылится дальше.' },
+  ] },
+  { id: 'car', cat: 'E', emoji: '🚗', title: 'Папина машина', text: 'Папа предлагает 200 ₽ за то, чтобы ты помыл машину.', choices: [
+    { t: 'Согласиться', gain: 200, mood: -3, lesson: 'earn', res: 'Машина блестит, ты мокрый. 200 ₽ твои.' },
+    { t: 'Предложить: 300 ₽, но ещё и пропылесосить салон', gain: 300, mood: -4, lesson: 'nego', res: 'Папа удивился и согласился. О цене своей работы можно договариваться.' },
+    { t: 'Отказаться', res: 'Папа помыл сам.' },
+  ] },
+  { id: 'lemon', cat: 'E', emoji: '🍋', title: 'Лимонад во дворе', text: 'Можно продавать лимонад у подъезда. На лимоны и стаканчики нужно 150 ₽. Будет жарко — заработаешь, пойдёт дождь — нет.', choices: [
+    { t: 'Рискнуть', cost: 150, kind: 'invest', lesson: 'risk', chance: 0.65,
+      win: { gain: 450, mood: 8, res: 'Жара! Лимонад разобрали за час. Вложил 150 ₽ — вернул 450 ₽.' },
+      lose: { gain: 40, mood: -5, res: 'Пошёл дождь. Купили два стакана — вернулось 40 ₽. Где можно заработать, там можно и потерять.' } },
+    { t: 'Не рисковать', res: 'Деньги целы. Правда, и новых не появилось.' },
+  ] },
+  { id: 'bracelets', cat: 'E', emoji: '🧶', title: 'Браслеты из бисера', text: 'Ребята из параллели увидели твои плетёные браслеты и хотят купить три штуки.', choices: [
+    { t: 'Сплести и продать', gain: 180, mood: 3, lesson: 'earn', res: 'Вечер за бисером — и 180 ₽ в кошельке. Хобби может приносить деньги.' },
+    { t: 'Подарить просто так', mood: 8, res: 'Все в восторге. Денег нет, зато настроение отличное.' },
+    { t: 'Отказаться', res: 'Бисер остался лежать в коробке.' },
+  ] },
+  { id: 'tutor', cat: 'E', emoji: '📚', title: 'Сосед-первоклассник', text: 'Мама соседа просит позаниматься с ним математикой. За час — 250 ₽.', choices: [
+    { t: 'Позаниматься', gain: 250, mood: 2, lesson: 'earn', res: 'Сосед наконец понял, сколько будет 7 + 8. Ты заработал своими знаниями.' },
+    { t: 'Отказаться', res: 'Сосед остался один на один с примером 7 + 8.' },
+  ] },
+
+  /* --- неожиданности --- */
+  { id: 'pass', cat: 'U', emoji: '🎫', title: 'Потерялся проездной', text: 'Проездной выпал из кармана. Новый стоит 200 ₽.', choices: [
+    { t: 'Купить новый', cost: 200, must: true, kind: 'need', lesson: 'cushion', res: 'Обидно, но ездить надо. Хорошо, когда на такие случаи есть запас.' },
+    { t: 'Неделю ходить пешком', mood: -10, res: 'Четыре остановки пешком каждое утро. Ноги окрепли, настроение — нет.' },
+  ] },
+  { id: 'bday', cat: 'U', emoji: '🎂', title: 'День рождения друга', text: 'В субботу день рождения у лучшего друга. Нужен подарок.', choices: [
+    { t: 'Набор для опытов', cost: 400, mood: 8, kind: 'need', res: 'Друг счастлив: вы вместе вырастили кристалл.' },
+    { t: 'Книга комиксов', cost: 180, mood: 7, kind: 'need', res: 'Друг читал комикс прямо за праздничным столом.' },
+    { t: 'Открытка и поделка своими руками', cost: 30, must: true, mood: 6, kind: 'need', res: 'Друг повесил твою открытку над столом. Подарок ценят не за цену.' },
+  ] },
+  { id: 'bike', cat: 'U', emoji: '🚲', title: 'Прокол!', text: 'Колесо велосипеда спустило. Мастерская просит 250 ₽.', choices: [
+    { t: 'Отдать в мастерскую', cost: 250, kind: 'need', lesson: 'cushion', res: 'Через час колесо как новое.' },
+    { t: 'Заклеить вместе с папой', cost: 60, mood: 5, kind: 'need', res: 'Набор заплаток — 60 ₽. Теперь ты умеешь чинить колесо сам.' },
+    { t: 'Отложить велосипед', mood: -9, res: 'Велосипед стоит на балконе и грустит. Ты тоже.' },
+  ] },
+  { id: 'trip', cat: 'U', emoji: '🚌', title: 'Экскурсия', text: 'Класс едет на фабрику мороженого. Билет — 350 ₽, сдать деньги нужно завтра.', choices: [
+    { t: 'Поехать', cost: 350, mood: 16, kind: 'need', lesson: 'cushion', res: 'Ты видел, как делают эскимо, и съел три штуки на дегустации.' },
+    { t: 'Остаться', mood: -12, lesson: 'cushion', res: 'Все вернулись с мороженым и историями. Запас в кошельке пригодился бы.' },
+  ] },
+  { id: 'glass', cat: 'U', emoji: '⚡', title: 'Трещина', text: 'Телефон упал, защитное стекло треснуло. Новое стоит 250 ₽.', choices: [
+    { t: 'Поменять стекло', cost: 250, kind: 'need', lesson: 'cushion', res: 'Стекло приняло удар на себя и спасло экран — для этого оно и нужно.' },
+    { t: 'Походить с трещиной', mood: -7, res: 'Трещина похожа на молнию. Палец иногда цепляется.' },
+  ] },
+
+  /* --- подозрительные сообщения --- */
+  { id: 'prize', cat: 'S', emoji: '🎁', title: 'Вы выиграли!', text: '«Поздравляем! Вы выиграли смартфон! Чтобы получить приз, оплатите доставку — всего 150 ₽».', choices: [
+    { t: 'Оплатить доставку', cost: 150, soft: true, mood: -8, kind: 'scam', flag: 'scammed', lesson: 'scam', res: 'Телефон не приехал, а номер больше не отвечает. Настоящий приз не просит денег вперёд.' },
+    { t: 'Удалить и рассказать родителям', mood: 4, lesson: 'scam', res: 'Мама сказала, что это мошенники, и похвалила тебя.' },
+  ] },
+  { id: 'crystals', cat: 'S', emoji: '💎', title: 'Кристаллы за полцены', text: 'Игрок с ником xX_Dobryak_Xx пишет в чате: «Продам 10 000 кристаллов за 200 ₽. Переводи на карту, сразу пришлю!»', choices: [
+    { t: 'Перевести 200 ₽', cost: 200, soft: true, mood: -8, kind: 'scam', flag: 'scammed', lesson: 'scam', res: '«Добряк» получил деньги и тут же тебя заблокировал. Покупать стоит только в официальном магазине игры.' },
+    { t: 'Отказаться и пожаловаться', mood: 3, lesson: 'scam', res: 'Модераторы заблокировали «Добряка». Возможно, ты спас кого-то ещё.' },
+  ] },
+  { id: 'bank', cat: 'S', emoji: '📞', title: 'Звонок из «банка»', text: 'Незнакомый голос: «Это служба безопасности банка. С карты вашей мамы прямо сейчас крадут деньги! Срочно продиктуйте код из СМС».', choices: [
+    { t: 'Продиктовать код', cost: 300, soft: true, mood: -12, kind: 'scam', flag: 'scammed', lesson: 'scam', res: 'С маминой карты пропали деньги. Ты отдал свои, чтобы хоть как-то помочь. Настоящий банк никогда не спрашивает коды.' },
+    { t: 'Положить трубку и позвонить маме', mood: 5, lesson: 'scam', res: 'Мама сказала: «Молодец!» Банк сам никогда не просит коды из СМС.' },
+  ] },
+  { id: 'link', cat: 'S', emoji: '🔗', title: 'Ссылка от друга', text: 'Друг пишет: «Привет! Проголосуй за меня в конкурсе» — и ссылка. Сайт просит ввести логин и пароль от твоей игры.', choices: [
+    { t: 'Ввести логин и пароль', mood: -14, flag: 'scammed', lesson: 'scam', res: 'Друга взломали, а теперь украли и твой игровой аккаунт. Пароли нельзя вводить на чужих сайтах.' },
+    { t: 'Сначала позвонить другу', mood: 4, lesson: 'scam', res: 'Друг ничего не отправлял — его взломали. Ты вовремя проверил.' },
+  ] },
+
+  /* --- решения --- */
+  { id: 'notebooks', cat: 'M', emoji: '📓', title: 'Тетради', text: 'Нужны 4 тетради. В ларьке у школы они по 60 ₽, в магазине через дорогу — по 35 ₽.', choices: [
+    { t: 'Купить в ларьке, он ближе', cost: 240, must: true, kind: 'need', lesson: 'compare', res: 'Быстро, но на 100 ₽ дороже. Одна и та же вещь стоит по-разному.' },
+    { t: 'Перейти дорогу', cost: 140, must: true, kind: 'need', lesson: 'compare', res: 'Пять минут ходьбы — и 100 ₽ остались у тебя.' },
+  ] },
+  { id: 'sale', cat: 'M', emoji: '🏷️', title: 'Скидка 70%!', text: 'Витрина кричит: «Светящиеся колёсики для кроссовок! Было 1000 ₽ — стало 300 ₽!» Колёсики тебе не были нужны, но скидка-то какая.', choices: [
+    { t: 'Купить, это же выгодно', cost: 300, mood: 5, kind: 'fun', lesson: 'sale', res: 'Ты не сэкономил 700 ₽ — ты потратил 300 ₽ на то, что не собирался покупать.' },
+    { t: 'Пройти мимо', lesson: 'sale', res: 'Лучшая скидка — 100%: не покупать ненужное.' },
+  ] },
+  { id: 'earbuds', cat: 'M', emoji: '🎧', title: 'Наушники для уроков', hasFollow: true, text: 'Для английского нужны проводные наушники. Есть за 150 ₽ (выглядят хлипко) и за 350 ₽ (с гарантией).', choices: [
+    { t: 'Взять за 150 ₽', cost: 150, must: true, kind: 'need', res: 'Работают! Правда, провод подозрительно тонкий…',
+      follow: () => ({ cat: 'F', emoji: '🎧', title: 'Хлипкие наушники сломались', text: 'Левое ухо замолчало через неделю. Нужны новые.',
+        choices: [{ t: 'Купить нормальные', cost: 350, must: true, kind: 'need', lesson: 'quality', res: 'В сумме вышло 500 ₽ вместо 350 ₽. Дешёвое иногда выходит дороже.' }] }) },
+    { t: 'Взять за 350 ₽', cost: 350, must: true, kind: 'need', lesson: 'quality', res: 'Дороже, зато прослужат долго.' },
+  ] },
+  { id: 'lend', cat: 'M', emoji: '💸', title: 'Одолжи до понедельника', hasFollow: true, text: 'Одноклассник Тимур просит 150 ₽: «Верну через неделю, честно!»', choices: [
+    { t: 'Дать 150 ₽', cost: 150, kind: 'lend', lesson: 'lend', res: 'Тимур обещал вернуть в понедельник. Посмотрим…', follow: lendFollow(150) },
+    { t: 'Дать 50 ₽', cost: 50, kind: 'lend', lesson: 'lend', res: 'Тимур обещал вернуть в понедельник. Посмотрим…', follow: lendFollow(50) },
+    { t: 'Отказать', mood: -3, res: 'Тимур немного обиделся, но на физкультуре вы помирились.' },
+  ] },
+  { id: 'grandma', cat: 'M', emoji: '👵', title: 'Бабушка приехала', text: 'Бабушка привезла пирожки и сунула тебе в карман 300 ₽: «Купи себе что-нибудь».', choices: [
+    { t: 'Всё в копилку', gain: 300, save: 300, kind: 'gift', lesson: 'payself', res: 'Неожиданные деньги — лучший способ ускорить мечту.' },
+    { t: 'Половину в копилку, половину оставить', gain: 300, save: 150, kind: 'gift', lesson: 'balance', res: 'И копилке хорошо, и на радости осталось.' },
+    { t: 'Всё в кошелёк', gain: 300, mood: 3, kind: 'gift', res: 'Кошелёк потолстел. Главное — не растерять по мелочи.' },
+  ] },
+  { id: 'subs', cat: 'M', emoji: '📲', title: 'Первая неделя бесплатно', hasFollow: true, text: 'Приложение с фильтрами для видео предлагает: «Неделя бесплатно!» Мелким шрифтом ниже: «далее 199 ₽ в неделю».', choices: [
+    { t: 'Подключить', mood: 5, res: 'Фильтр с ушами зайца — смешной. Пока бесплатно…',
+      follow: () => ({ cat: 'F', emoji: '📲', title: 'Списание', text: 'Приложение с фильтрами списало 199 ₽. Ты открывал его всего один раз.',
+        choices: [{ t: 'Отменить подписку', cost: 199, must: true, kind: 'scam', lesson: 'subs', res: 'Подписка отменена. «Бесплатная» неделя нужна, чтобы ты забыл её отключить.' }] }) },
+    { t: 'Не подключать', lesson: 'subs', res: 'Ты прочитал мелкий шрифт. Это суперспособность.' },
+  ] },
+];
+
+/* ---------- звук ---------- */
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
+};
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+/* ---------- Telegram Mini App ---------- */
+// Вне Telegram всё это молчит, и игра работает как обычная страница.
+const TG = {
+  app: null, on: false,
+  safe(fn) { try { fn(); } catch (e) {} },
+  init() {
+    const w = window.Telegram && window.Telegram.WebApp;
+    if (!w || !w.initData) return;
+    this.app = w; this.on = true;
+    this.safe(() => { w.ready(); w.expand(); });
+    this.safe(() => w.setHeaderColor('#fdf8ea'));
+    this.safe(() => w.setBackgroundColor('#fdf8ea'));
+    this.safe(() => w.disableVerticalSwipes());
+    this.safe(() => w.BackButton.onClick(() => actions.home()));
+    this.cloudLoad();
+    if (!S && !Q) screenStart(); else this.sync();
+  },
+  name() {
+    const u = this.on && this.app.initDataUnsafe && this.app.initDataUnsafe.user;
+    return u && u.first_name ? u.first_name : '';
+  },
+  // кнопка «Назад» в шапке Telegram и вопрос «точно закрыть?» посреди партии
+  sync() {
+    if (!this.on) return;
+    const playing = !!(S || Q), unfinished = playing && !(S && S.done) && !(Q && Q.done);
+    this.safe(() => playing ? this.app.BackButton.show() : this.app.BackButton.hide());
+    this.safe(() => unfinished ? this.app.enableClosingConfirmation() : this.app.disableClosingConfirmation());
+  },
+  haptic(name) {
+    const h = this.on && this.app.HapticFeedback;
+    if (!h) return;
+    this.safe(() => {
+      if (name === 'bad') h.notificationOccurred('error');
+      else if (name === 'win') h.notificationOccurred('success');
+      else if (name === 'tap') h.selectionChanged();
+      else h.impactOccurred('light');
+    });
+  },
+  // прогресс героя хранится в облаке Telegram и переезжает между устройствами
+  cloudSave() {
+    if (!this.on || !this.app.CloudStorage) return;
+    this.safe(() => this.app.CloudStorage.setItem('kd_profile', JSON.stringify(P)));
+  },
+  cloudLoad() {
+    if (!this.app.CloudStorage) return;
+    this.safe(() => this.app.CloudStorage.getItem('kd_profile', (err, val) => {
+      if (err || !val) return;
+      try {
+        const cloud = normProfile(JSON.parse(val));
+        if (cloud.xp > P.xp) { P = cloud; store.set('kd_profile', P); if (!S && !Q) screenStart(); }
+      } catch (e) {}
+    }));
+  },
+};
+
+/* ---------- профиль и развитие героя ---------- */
+const LEVELS = [
+  { xp: 0, name: 'Новичок', acc: '' },
+  { xp: 60, name: 'Копильщик', acc: '🎒' },
+  { xp: 180, name: 'Счетовод', acc: '🧢' },
+  { xp: 360, name: 'Сыщик', acc: '🔍' },
+  { xp: 600, name: 'Финансист', acc: '🕶️' },
+  { xp: 900, name: 'Инвестор', acc: '💼' },
+  { xp: 1260, name: 'Банкир', acc: '🎩' },
+  { xp: 1680, name: 'Магнат', acc: '👑' },
+];
+const RINGS = ['#ffffff', '#fff3c4', '#dff7ec', '#e1edff', '#ffe0ea', '#e8dcff', '#ffd43b', '#ffd43b'];
+const SKILLS = { save: ['🐷', 'Накопление'], earn: ['💪', 'Заработок'], shield: ['🛡️', 'Защита'], smart: ['🧠', 'Смекалка'] };
+const BADGES = {
+  first_dream: ['🌟', 'Первая мечта', 'накопи на любую мечту'],
+  three_stars: ['🥇', 'Три звезды', 'получи три звезды за одну игру'],
+  all_dreams: ['🏆', 'Все мечты', 'накопи на все три мечты'],
+  earner: ['💪', 'Трудяга', 'заработай сам 600 ₽ за одну игру'],
+  balance: ['🧘', 'Баланс', 'купи мечту с настроением 70 и выше'],
+  scam_proof: ['🛡️', 'Гроза мошенников', 'пройди квест почти без ошибок и не потеряй ни рубля'],
+  sharp_eye: ['🔍', 'Зоркий глаз', 'найди все уловки во всех делах квеста'],
+  wise: ['📚', 'Знаток', 'собери 15 правил о деньгах'],
+};
+
+function normProfile(p) {
+  const d = { v: 1, hero: 0, xp: 0, games: 0, quests: 0, skills: { save: 0, earn: 0, shield: 0, smart: 0 }, trophies: [], badges: [], lessons: [], best: {}, qbest: null };
+  if (!p || typeof p !== 'object') return d;
+  const arr = a => Array.isArray(a) ? a.filter(x => typeof x === 'string') : [];
+  const num = (v, max) => Math.max(0, Math.min(max, Math.round(+v) || 0));
+  const out = { ...d, hero: num(p.hero, HEROES.length - 1), xp: num(p.xp, 1e6), games: num(p.games, 1e6), quests: num(p.quests, 1e6),
+    trophies: arr(p.trophies), badges: arr(p.badges), lessons: arr(p.lessons),
+    best: p.best && typeof p.best === 'object' ? p.best : {}, qbest: p.qbest == null ? null : num(p.qbest, 999) };
+  for (const k in d.skills) out.skills[k] = num(p.skills && p.skills[k], 100);
+  return out;
+}
+let P = normProfile(store.get('kd_profile', null));
+if (!store.get('kd_profile', null)) { P.best = store.get('kd_best', {}); P.qbest = store.get('kd_quest_best', null); }
+function saveProfile() { store.set('kd_profile', P); TG.cloudSave(); }
+
+const levelOf = xp => { let l = 0; LEVELS.forEach((L, i) => { if (xp >= L.xp) l = i; }); return l; };
+const levelPct = lv => { const L = LEVELS[lv], next = LEVELS[lv + 1]; return next ? Math.round((P.xp - L.xp) / (next.xp - L.xp) * 100) : 100; };
+
+function avatar(lv) {
+  const L = LEVELS[lv];
+  return `<div class="avatar" style="--ring:${RINGS[lv]}"><span class="face">${HEROES[P.hero]}</span>${L.acc ? `<span class="acc">${L.acc}</span>` : ''}<span class="lvl">ур. ${lv + 1}</span></div>`;
+}
+
+// Начисляет опыт, навыки и награды за сыгранную игру. Возвращает, что изменилось.
+function award(r) {
+  const before = levelOf(P.xp);
+  P.xp += r.xp;
+  for (const k in r.skills) P.skills[k] = Math.min(100, P.skills[k] + Math.max(0, r.skills[k]));
+  if (r.trophy && !P.trophies.includes(r.trophy)) P.trophies.push(r.trophy);
+  for (const l of r.lessons || []) if (!P.lessons.includes(l)) P.lessons.push(l);
+  const checks = { ...r.badges, all_dreams: GOALS.every(g => P.trophies.includes(g.id)), wise: P.lessons.length >= 15 };
+  const fresh = Object.keys(checks).filter(k => checks[k] && !P.badges.includes(k));
+  P.badges.push(...fresh);
+  saveProfile();
+  return { xp: r.xp, before, after: levelOf(P.xp), fresh };
+}
+
+function rewardHtml(a) {
+  const L = LEVELS[a.after];
+  return `<div class="reward">
+    <div class="rw-top">${avatar(a.after)}<div>+${a.xp} опыта · ${L.name}<div class="bar xp" style="margin-top:6px"><i style="width:${levelPct(a.after)}%"></i></div></div></div>
+    ${a.after > a.before ? `<div class="lvup">🎉 Новый уровень: ${L.name}!${L.acc ? ` Герой получает ${L.acc}` : ''}</div>` : ''}
+    ${a.fresh.map(k => `<div class="lvup">${BADGES[k][0]} Новая награда: ${BADGES[k][1]}</div>`).join('')}
+  </div>`;
+}
+
+function profileCard() {
+  const lv = levelOf(P.xp), L = LEVELS[lv], next = LEVELS[lv + 1], name = TG.name();
+  return `<section class="box card profile">
+    <div class="pf-top">${avatar(lv)}
+      <div class="pf-info">
+        <div class="hello">${name ? `Привет, ${esc(name)}!` : 'Твой герой'}</div>
+        <b>${L.name}</b>
+        <div class="bar xp"><i style="width:${levelPct(lv)}%"></i></div>
+        <small>${next ? `${P.xp - L.xp} из ${next.xp - L.xp} опыта до уровня ${lv + 2}${next.acc ? ` · там ждёт ${next.acc}` : ''}` : 'Максимальный уровень!'}</small>
+      </div>
+    </div>
+    <div class="hero-row">${HEROES.map((h, i) => `<button class="hero" data-act="hero" data-i="${i}" aria-pressed="${P.hero === i}" aria-label="Герой ${i + 1}">${h}</button>`).join('')}</div>
+    <details class="more">
+      <summary>Навыки и награды</summary>
+      <h3>Навыки</h3>
+      <div class="skills">${Object.keys(SKILLS).map(k => `<div class="skill"><span>${SKILLS[k][0]} ${SKILLS[k][1]}</span><div class="bar"><i style="width:${P.skills[k]}%"></i></div><b>${P.skills[k]}</b></div>`).join('')}</div>
+      <h3>Полка с мечтами</h3>
+      <div class="shelf">${GOALS.map(g => `<span class="${P.trophies.includes(g.id) ? '' : 'empty'}" title="${g.name}">${g.emoji}</span>`).join('')}</div>
+      <h3>Награды: ${P.badges.filter(k => k in BADGES).length} из ${Object.keys(BADGES).length}</h3>
+      <ul class="badges">${Object.keys(BADGES).map(k => `<li class="${P.badges.includes(k) ? '' : 'locked'}">${BADGES[k][0]} <b>${BADGES[k][1]}</b> — ${BADGES[k][2]}</li>`).join('')}</ul>
+      <p class="note" style="margin-top:12px">📚 Правил о деньгах собрано: ${P.lessons.filter(k => k in LESSONS).length} из ${Object.keys(LESSONS).length}. Сыграно игр: ${P.games}, квестов: ${P.quests}.</p>
+    </details>
+  </section>`;
+}
+
+const Snd = {
+  on: store.get('kd_sound', true), ctx: null,
+  tunes: {
+    coin: [[880, 0, .08], [1320, .07, .16]],
+    spend: [[330, 0, .1], [247, .08, .16]],
+    tap: [[660, 0, .05]],
+    bad: [[220, 0, .16], [165, .14, .28]],
+    win: [[523, 0, .12], [659, .12, .12], [784, .24, .12], [1047, .36, .35]],
+  },
+  play(name) {
+    if (!this.on) return;
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+      this.ctx = this.ctx || new AC();
+      if (this.ctx.state === 'suspended') this.ctx.resume();
+      const ctx = this.ctx, t0 = ctx.currentTime;
+      for (const [f, at, d] of this.tunes[name]) {
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = 'triangle'; o.frequency.value = f;
+        g.gain.setValueAtTime(.0001, t0 + at);
+        g.gain.exponentialRampToValueAtTime(.12, t0 + at + .012);
+        g.gain.exponentialRampToValueAtTime(.0001, t0 + at + d);
+        o.connect(g); g.connect(ctx.destination);
+        o.start(t0 + at); o.stop(t0 + at + d + .03);
+      }
+    } catch (e) {}
+  },
+};
+const sfx = n => { Snd.play(n); TG.haptic(n); };
+
+/* ---------- состояние ---------- */
+let S = null;
+let prev = { wallet: 0, piggy: 0, mood: 70 };
+let sel = { goal: null };
+let saveAmt = 0;
+
+function buildDeck() {
+  const pools = {};
+  for (const c of CARDS) (pools[c.cat] = pools[c.cat] || []).push(c);
+  for (const k in pools) pools[k] = shuffle(pools[k]);
+  const s2 = shuffle(['E', 'S', 'M', 'E', 'S', 'M']);
+  const s3 = shuffle(['U', 'U', 'U', 'T', 'E', 'M']);
+  const weeks = [];
+  for (let w = 1; w <= WEEKS; w++) {
+    const cards = ['T', s2[w - 1], s3[w - 1]].map(cat => {
+      const pool = pools[cat];
+      let i = pool.findIndex(c => w < WEEKS || !c.hasFollow);
+      if (i < 0) i = 0;
+      return pool.splice(i, 1)[0];
+    });
+    weeks.push(shuffle(cards));
+  }
+  return weeks;
+}
+
+function newGame() {
+  S = {
+    hero: HEROES[P.hero], goal: GOALS[sel.goal], week: 0,
+    wallet: 0, piggy: 0, mood: 70, debt: 0, repaid: 0,
+    deck: buildDeck(), queue: [], qi: 0, follow: [], current: null, result: null,
+    stats: { allowance: 0, earned: 0, gift: 0, interest: 0, fun: 0, need: 0, lost: 0 },
+    flags: { scammed: false, debt: false, breakdown: false },
+    lessons: new Set(), bought: false,
+  };
+  prev = { wallet: 0, piggy: 0, mood: 70 };
+  nextWeek();
+}
+
+const addMood = n => { S.mood = Math.max(0, Math.min(100, S.mood + n)); };
+
+function spend(amount) {
+  const fromWallet = Math.min(S.wallet, amount); S.wallet -= fromWallet;
+  let rest = amount - fromWallet;
+  const fromPiggy = Math.min(S.piggy, rest); S.piggy -= fromPiggy; rest -= fromPiggy;
+  let owe = 0;
+  if (rest > 0) {
+    owe = Math.round(rest * (1 + DEBT_RATE));
+    S.debt += owe; S.flags.debt = true; S.lessons.add('debt');
+    S.stats.lost += owe - rest;
+  }
+  return { fromWallet, fromPiggy, borrowed: rest, owe };
+}
+
+/* ---------- отрисовка ---------- */
+function render(html, keepScroll) {
+  app.innerHTML = html.replace(/(\d) ₽/g, '$1 ₽');
+  if (!keepScroll) window.scrollTo(0, 0);
+  TG.sync();
+}
+
+function top() {
+  return `<header class="top">
+    <button class="logo" data-act="home" title="В начало"><span class="face">${S ? S.hero : HEROES[P.hero]}</span><b>Карманные деньги</b></button>
+    <button class="icon" data-act="sound" aria-label="Звук">${Snd.on ? '🔊' : '🔇'}</button>
+  </header>`;
+}
+
+const moodFace = m => m >= 80 ? '😄' : m >= 60 ? '🙂' : m >= 40 ? '😐' : m >= 20 ? '😟' : '😫';
+
+function hud() {
+  const g = S.goal;
+  const pct = Math.min(100, Math.round(S.piggy / g.price * 100));
+  const d = k => { const v = S[k] - prev[k]; return v ? `<span class="delta ${v > 0 ? 'up' : 'down'}">${v > 0 ? '+' : '−'}${Math.abs(v)}</span>` : ''; };
+  const html = `<section class="hud" aria-label="Твои показатели">
+      <div class="box stat w">${d('wallet')}<small>👛 Кошелёк</small><strong>${fmt(S.wallet)}</strong></div>
+      <div class="box stat p">${d('piggy')}<small>🐷 Копилка</small><strong>${fmt(S.piggy)}</strong></div>
+      <div class="box stat m">${d('mood')}<small>Настроение</small><strong>${moodFace(S.mood)} ${S.mood}</strong></div>
+    </section>
+    <section class="box goal">
+      <div class="row"><span>${g.emoji} ${g.name}</span><span>${fmt(S.piggy)} из ${fmt(g.price)}</span></div>
+      <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><i style="width:${pct}%"></i></div>
+      <div class="weeks" aria-label="Неделя ${S.week} из ${WEEKS}">${Array.from({ length: WEEKS }, (_, i) => `<i class="${i + 1 < S.week ? 'done' : i + 1 === S.week ? 'now' : ''}"></i>`).join('')}<span>неделя ${S.week}/${WEEKS}</span></div>
+    </section>`;
+  prev = { wallet: S.wallet, piggy: S.piggy, mood: S.mood };
+  return html;
+}
+
+/* ---------- экраны ---------- */
+function screenStart() {
+  S = null; Q = null;
+  const best = P.best, qbest = P.qbest;
+  render(`${top()}${profileCard()}
+  <section class="box card">
+    <span class="tag t-T">Игра про деньги</span>
+    <div class="big">🐷</div>
+    <h1>Накопи на <em>мечту</em> за 6 недель</h1>
+    <ul class="rules">
+      <li><span>💰</span>Каждый понедельник получаешь 500 ₽ карманных.</li>
+      <li><span>🤔</span>Решай сам: потратить, отложить или заработать ещё.</li>
+      <li><span>🙂</span>Следи за настроением: совсем без радостей нельзя.</li>
+    </ul>
+    <h3>О чём мечтаешь?</h3>
+    <div class="choices" style="margin-top:0">${GOALS.map((g, i) => {
+      const b = best[g.id];
+      return `<button class="btn goal-opt" data-act="goal" data-i="${i}" aria-pressed="${sel.goal === i}">
+        <span class="em">${g.emoji}</span>
+        <span class="lbl">${g.name}<small>${g.level}${b != null ? ' · рекорд: ' + '⭐'.repeat(b) + '☆'.repeat(3 - b) : ''}</small></span>
+        <span class="chip">${fmt(g.price)}</span>
+      </button>`;
+    }).join('')}</div>
+    <button class="btn primary" data-act="start" ${sel.goal === null ? 'disabled' : ''}>${sel.goal === null ? 'Сначала выбери мечту' : 'Начать копить →'}</button>
+  </section>
+  <section class="box card">
+    <span class="tag t-S">Квест</span>
+    <div class="big">🕵️</div>
+    <h2>Не попадись!</h2>
+    <p>Шесть подозрительных сообщений и звонков. Разберись, где обман, собери улики и сбереги копилку.</p>
+    ${qbest != null ? `<p class="note">Твой рекорд: ${qbest} из ${QUEST_MAX} очков.</p>` : ''}
+    <button class="btn primary" data-act="quest">Начать расследование →</button>
+  </section>`);
+}
+
+function nextWeek() {
+  S.week++;
+  S.wallet += ALLOWANCE; S.stats.allowance += ALLOWANCE;
+  S.repaid = 0;
+  if (S.debt > 0) { S.repaid = Math.min(S.debt, S.wallet); S.wallet -= S.repaid; S.debt -= S.repaid; }
+  saveAmt = 0;
+  sfx('coin');
+  screenMonday();
+}
+
+function saveLabel() { return saveAmt > 0 ? `Положить в копилку ${fmt(saveAmt)} →` : 'Ничего не откладывать →'; }
+
+function screenMonday() {
+  const max = Math.floor(S.wallet / 10) * 10;
+  render(`${top()}${hud()}
+  <section class="box card">
+    <span class="tag t-F">Понедельник</span>
+    <div class="big">💰</div>
+    <h2>Тебе выдали ${fmt(ALLOWANCE)}</h2>
+    ${S.repaid ? `<p class="note bad">🤝 Старший брат сразу забрал долг: ${fmt(S.repaid)}.</p>` : ''}
+    <p>${S.week === 1
+      ? 'Есть «мамин банк»: каждое воскресенье мама добавляет 5% к тому, что лежит в копилке. Чем раньше отложишь, тем больше вырастет.'
+      : 'Сколько положишь в копилку сразу, пока деньги не разбежались?'}</p>
+    ${max > 0 ? `<div class="saver">
+      <div class="cap">В копилку</div>
+      <output id="saveOut" for="saveRange">${fmt(0)}</output>
+      <input type="range" id="saveRange" min="0" max="${max}" step="10" value="0" aria-label="Сколько положить в копилку">
+      <div class="quick">
+        <button class="mini" data-act="quick" data-v="none">Ничего</button>
+        <button class="mini" data-act="quick" data-v="half">Половину</button>
+        <button class="mini" data-act="quick" data-v="all">Всё</button>
+      </div>
+    </div>` : '<p class="note">Кошелёк пуст — откладывать нечего.</p>'}
+    <button class="btn primary" id="saveBtn" data-act="save">${saveLabel()}</button>
+  </section>`);
+}
+
+function updateSave() {
+  const out = document.getElementById('saveOut'), btn = document.getElementById('saveBtn'), r = document.getElementById('saveRange');
+  if (out) out.textContent = fmt(saveAmt);
+  if (btn) btn.textContent = saveLabel();
+  if (r) r.value = Math.min(saveAmt, +r.max);
+}
+
+function startCards() {
+  const amt = Math.min(saveAmt, S.wallet);
+  if (amt > 0) { S.wallet -= amt; S.piggy += amt; S.lessons.add('payself'); sfx('coin'); }
+  const due = S.follow.filter(f => f.week === S.week).map(f => f.card);
+  S.follow = S.follow.filter(f => f.week !== S.week);
+  S.queue = due.concat(S.deck[S.week - 1]);
+  S.qi = 0;
+  screenCard();
+}
+
+function screenCard() {
+  const card = S.current = S.queue[S.qi];
+  const have = S.wallet + S.piggy;
+  const buttons = card.choices.map((c, i) => {
+    const cost = c.cost || 0;
+    const can = !cost || c.must || c.soft || cost <= have;
+    let hint = '';
+    if (!can) hint = '<small>не хватает денег</small>';
+    else if (cost > S.wallet && S.piggy > 0 && !c.soft) hint = '<small>придётся достать из копилки</small>';
+    else if (cost > have && c.must) hint = '<small>придётся занять у брата</small>';
+    const chip = cost ? `<span class="chip minus">−${fmt(cost)}</span>` : (c.gain ? `<span class="chip plus">+${fmt(c.gain)}</span>` : '');
+    return `<button class="btn" data-act="choose" data-i="${i}" ${can ? '' : 'disabled'}><span class="lbl">${c.t}${hint}</span>${chip}</button>`;
+  }).join('');
+  render(`${top()}${hud()}
+  <section class="box card">
+    <span class="count">${S.qi + 1} из ${S.queue.length}</span>
+    <span class="tag t-${card.cat}">${TAGS[card.cat]}</span>
+    <div class="big">${card.emoji}</div>
+    <h2>${card.title}</h2>
+    <p>${card.text}</p>
+    <div class="choices">${buttons}</div>
+  </section>`);
+}
+
+function choose(i) {
+  const card = S.current, c = card.choices[i], st = S.stats;
+  const notes = [];
+  let cost = c.cost || 0;
+  if (c.soft) cost = Math.min(cost, S.wallet + S.piggy);
+  let lesson = null;
+
+  if (cost > 0) {
+    const p = spend(cost);
+    if (p.fromPiggy > 0) {
+      notes.push(`🐷 Из копилки пришлось достать ${fmt(p.fromPiggy)}.`);
+      if (c.kind === 'need') S.lessons.add('cushion');
+    }
+    if (p.borrowed > 0) notes.push(`🤝 Не хватило ${fmt(p.borrowed)} — занял у старшего брата. В понедельник он заберёт ${fmt(p.owe)}: долг возвращают с добавкой.`);
+  }
+
+  const b = c.chance != null ? (Math.random() < c.chance ? c.win : c.lose) : c;
+  const gain = b.gain || 0;
+  if (gain) S.wallet += gain;
+  if (c.save) { const s = Math.min(c.save, S.wallet); S.wallet -= s; S.piggy += s; }
+  const mood = b.mood || 0;
+  addMood(mood);
+
+  if (c.kind === 'invest') { const net = gain - cost; if (net >= 0) st.earned += net; else st.lost -= net; }
+  else {
+    if (cost) {
+      if (c.kind === 'need') st.need += cost;
+      else if (c.kind === 'scam') st.lost += cost;
+      else if (c.kind !== 'lend') st.fun += cost;
+    }
+    if (gain) {
+      if (c.kind === 'gift') st.gift += gain;
+      else if (c.kind !== 'back') st.earned += gain;
+    }
+  }
+  if (c.lost) st.lost += c.lost;
+  if (c.flag) S.flags[c.flag] = true;
+  lesson = b.lesson || c.lesson || null;
+  if (lesson) S.lessons.add(lesson);
+  if (c.follow) S.follow.push({ week: S.week + 1, card: c.follow() });
+
+  const money = gain - cost;
+  sfx(c.kind === 'scam' || mood <= -8 ? 'bad' : money > 0 ? 'coin' : money < 0 ? 'spend' : 'tap');
+
+  const chips = [];
+  if (money) chips.push(`<span class="chip ${money > 0 ? 'plus' : 'minus'}">${money > 0 ? '+' : '−'}${fmt(Math.abs(money))}</span>`);
+  if (c.save) chips.push(`<span class="chip plus">🐷 +${fmt(c.save)}</span>`);
+  if (mood) chips.push(`<span class="chip ${mood > 0 ? 'plus' : 'minus'}">настроение ${mood > 0 ? '+' : '−'}${Math.abs(mood)}</span>`);
+
+  render(`${top()}${hud()}
+  <section class="box card">
+    <span class="tag t-${card.cat}">${TAGS[card.cat]}</span>
+    <div class="big">${card.emoji}</div>
+    <div class="picked">Ты выбрал: ${c.t}</div>
+    <h2>${b.res}</h2>
+    ${chips.length ? `<div class="chips">${chips.join('')}</div>` : ''}
+    ${notes.map(n => `<p class="note bad">${n}</p>`).join('')}
+    ${lesson ? `<div class="lesson">💡 ${LESSONS[lesson]}</div>` : ''}
+    <button class="btn primary" data-act="after">Дальше →</button>
+  </section>`);
+}
+
+function afterCard() {
+  S.qi++;
+  if (S.qi < S.queue.length) return screenCard();
+  addMood(-10);
+  if (S.mood <= 20 && S.wallet + S.piggy > 0) return screenBreakdown();
+  closeWeek();
+}
+
+function screenBreakdown() {
+  const amt = Math.min(350, S.wallet + S.piggy);
+  const p = spend(amt);
+  addMood(35);
+  S.flags.breakdown = true; S.stats.lost += amt; S.lessons.add('balance');
+  sfx('bad');
+  render(`${top()}${hud()}
+  <section class="box card">
+    <span class="tag t-U">Срыв!</span>
+    <div class="big">🤯</div>
+    <h2>Ты так долго во всём себе отказывал, что не выдержал</h2>
+    <p>За один вечер ушло ${fmt(amt)}: жвачка, наклейки, светящийся мячик и что-то ещё — ты сам не помнишь что.</p>
+    ${p.fromPiggy > 0 ? `<p class="note bad">🐷 Из копилки вылетело ${fmt(p.fromPiggy)}.</p>` : ''}
+    <div class="lesson">💡 ${LESSONS.balance} Лучше немного тратить на радости каждую неделю.</div>
+    <button class="btn primary" data-act="close">Понятно →</button>
+  </section>`);
+}
+
+function closeWeek() {
+  const interest = Math.round(S.piggy * INTEREST);
+  S.piggy += interest; S.stats.interest += interest;
+  if (interest > 0) { S.lessons.add('interest'); sfx('coin'); }
+  const total = S.piggy + S.wallet - S.debt;
+  const canBuy = total >= S.goal.price;
+  const left = S.goal.price - total;
+  const last = S.week >= WEEKS;
+  render(`${top()}${hud()}
+  <section class="box card">
+    <span class="tag t-F">Воскресенье</span>
+    <div class="big">${canBuy ? '🎉' : '📒'}</div>
+    <h2>Неделя ${S.week} позади</h2>
+    <ul class="list">
+      ${interest > 0
+        ? `<li class="plus"><span>🏦 Мамин банк добавил 5% к копилке</span><b>+${fmt(interest)}</b></li>`
+        : '<li><span>🏦 В копилке пусто — маминому банку не с чего добавлять 5%</span><b>0 ₽</b></li>'}
+      <li><span>${moodFace(S.mood)} Настроение за неделю подостыло</span><b>−10</b></li>
+      ${S.debt > 0 ? `<li class="minus"><span>🤝 Долг брату (заберёт в понедельник)</span><b>${fmt(S.debt)}</b></li>` : ''}
+      <li><span>🎯 Копилка и кошелёк вместе</span><b>${fmt(total)}</b></li>
+    </ul>
+    ${canBuy
+      ? `<p style="margin-top:12px"><b>Денег хватает на мечту!</b></p>
+         <button class="btn primary win" data-act="buy">Купить: ${S.goal.emoji} ${S.goal.name}!</button>`
+      : `<p style="margin-top:12px">До мечты осталось <b>${fmt(left)}</b>.</p>
+         <button class="btn primary" data-act="${last ? 'final' : 'next'}">${last ? 'Посмотреть итоги →' : 'Следующая неделя →'}</button>`}
+  </section>`);
+}
+
+function confetti() {
+  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const box = document.createElement('div'); box.className = 'confetti';
+  const colors = ['#ffd43b', '#ff9ebb', '#7fe3bb', '#8ec5ff', '#c3adff', '#ffb35c'];
+  for (let i = 0; i < 60; i++) {
+    const p = document.createElement('i');
+    p.style.cssText = `left:${Math.random() * 100}vw;background:${rnd(colors)};animation-duration:${2 + Math.random() * 2}s;animation-delay:${Math.random() * .8}s;transform:rotate(${Math.random() * 360}deg)`;
+    box.appendChild(p);
+  }
+  document.body.appendChild(box);
+  setTimeout(() => box.remove(), 5500);
+}
+
+function screenFinal() {
+  const g = S.goal, st = S.stats, f = S.flags;
+  const total = S.piggy + S.wallet - S.debt;
+  const clean = !f.scammed && !f.debt && !f.breakdown;
+  const stars = [
+    [S.bought, 'Мечта куплена'],
+    [S.mood >= 50, 'Хорошее настроение'],
+    [clean, 'Без проколов'],
+  ];
+  const n = stars.filter(s => s[0]).length;
+  const rank = ['Исследователь кошелька 🔍', 'Юный финансист 🌱', 'Мастер копилки 🐷', 'Финансовый ниндзя 🥷'][n];
+  S.done = true;
+  P.games++;
+  if (P.best[g.id] == null || n > P.best[g.id]) P.best[g.id] = n;
+  const newLessons = [...S.lessons].filter(l => !P.lessons.includes(l)).length;
+  const rw = award({
+    xp: 15 + n * 25 + (S.bought ? GOALS.indexOf(g) * 10 : 0),
+    skills: {
+      save: Math.round(Math.min(1, Math.max(0, total) / g.price) * 8) + (S.bought ? 4 : 0),
+      earn: Math.min(10, Math.round(st.earned / 80)),
+      shield: f.scammed ? 0 : 3,
+      smart: 1 + newLessons * 3,
+    },
+    trophy: S.bought ? g.id : null,
+    lessons: [...S.lessons],
+    badges: { first_dream: S.bought, three_stars: n === 3, earner: st.earned >= 600, balance: S.bought && S.mood >= 70 },
+  });
+
+  let head;
+  if (S.bought) {
+    head = `<div class="big">${g.emoji}</div><h1>Мечта <em>сбылась!</em></h1>
+      <p style="margin-top:8px">${g.name} — твой. Ты накопил ${fmt(g.price)} за ${S.week} ${S.week < 5 ? 'недели' : 'недель'}${total - g.price > 0 ? `, и ещё осталось ${fmt(total - g.price)}` : ''}.</p>`;
+  } else {
+    const missing = g.price - total;
+    const rate = Math.max(total / WEEKS, 50);
+    const k = Math.ceil(missing / rate);
+    head = `<div class="big">🐷</div><h1>Чуть-чуть <em>не хватило</em></h1>
+      <p style="margin-top:8px">До покупки «${g.name}» осталось ${fmt(missing)}. В таком темпе мечта сбудется ещё примерно через ${k} нед. Попробуешь быстрее?</p>`;
+  }
+  const row = (cls, label, v, sign) => v > 0 ? `<li class="${cls}"><span>${label}</span><b>${sign}${fmt(v)}</b></li>` : '';
+  const tips = [...S.lessons].slice(0, 6);
+
+  render(`${top()}
+  <section class="box card">
+    <span class="tag t-E">Итоги</span>
+    ${head}
+    <div class="stars">${stars.map(([ok, label]) => `<div class="star ${ok ? '' : 'off'}"><span>⭐</span>${label}</div>`).join('')}</div>
+    <div class="rank">${S.hero} ${rank}</div>
+    ${rewardHtml(rw)}
+    <h3>Куда пришли и ушли деньги</h3>
+    <ul class="list">
+      ${row('plus', '💰 Карманные', st.allowance, '+')}
+      ${row('plus', '💪 Заработал сам', st.earned, '+')}
+      ${row('plus', '🎁 Подарки', st.gift, '+')}
+      ${row('plus', '🏦 Проценты маминого банка', st.interest, '+')}
+      ${row('minus', '🍦 Радости', st.fun, '−')}
+      ${row('minus', '🎒 Нужное и подарки друзьям', st.need, '−')}
+      ${row('minus', '🕳️ Потеряно зря', st.lost, '−')}
+    </ul>
+    ${tips.length ? `<h3>Что ты теперь знаешь</h3><ul class="tips">${tips.map(k => `<li>💡 ${LESSONS[k]}</li>`).join('')}</ul>` : ''}
+    <button class="btn primary" data-act="home">Сыграть ещё раз ↻</button>
+  </section>`);
+  if (S.bought) { sfx('win'); confetti(); }
+}
+
+/* ---------- квест «Не попадись» ---------- */
+const SIGNS = {
+  rush: ['⏰', 'Торопит', 'Торопят — значит, не дают подумать. Остановись.'],
+  fear: ['😱', 'Пугает', 'Пугают, чтобы ты запаниковал. Положи трубку.'],
+  secret: ['🤫', 'Просит никому не говорить', 'Просят молчать — сразу расскажи взрослым.'],
+  money: ['💸', 'Просит перевести деньги', 'Просят деньги вперёд — не переводи.'],
+  codes: ['🔑', 'Выпрашивает коды, пароли, данные карты', 'Коды, пароли и данные карты не говорят никому.'],
+  toogood: ['🎁', 'Обещает слишком много', 'Слишком щедро — почти всегда ловушка.'],
+  link: ['🔗', 'Присылает странную ссылку', 'По незнакомым ссылкам не переходи.'],
+};
+
+const QUEST = [
+  { id: 'prize', title: 'Дело о смартфоне', from: 'Неизвестный номер', via: 'СМС', ava: '❓', scam: true, loss: 400,
+    steps: {
+      start: { msgs: ['Поздравляем! Ваш номер выиграл новый смартфон! 🎉', 'Чтобы получить приз, перейдите: priz-telefon.top/win'], choices: [
+        { t: 'Перейти по ссылке', go: 'more' },
+        { t: 'Ответить: «А что нужно сделать?»', say: 'А что нужно сделать?', go: 'more' },
+        { t: 'Не отвечать и показать сообщение маме', end: 'safe' },
+      ] },
+      more: { msgs: ['Вы почти у цели! Осталось оплатить доставку — всего 199 ₽.', 'Введите номер и код с карты родителей.'], choices: [
+        { t: 'Взять мамину карту и ввести данные', end: 'fail' },
+        { t: 'Закрыть страницу и рассказать маме', end: 'escaped' },
+      ] },
+    },
+    ends: {
+      safe: 'Мама посмотрела и сказала: «Мы ни в каком розыгрыше не участвовали». Номер заблокирован.',
+      escaped: 'Мама объяснила: если за приз просят деньги — это не приз. Хорошо, что ты не ввёл данные карты.',
+      fail: 'Смартфон не приехал. С маминой карты списали не 199 ₽, а гораздо больше. Часть ты вернул маме из копилки.',
+    },
+    signs: {
+      toogood: '«Ваш номер выиграл смартфон» — но ты не участвовал ни в каком розыгрыше.',
+      link: '«priz-telefon.top» — странный адрес, у настоящих компаний таких нет.',
+      money: '«Оплатить доставку» — за настоящий приз платить не нужно.',
+      codes: '«Номер и код с карты» — их нельзя вводить на незнакомых сайтах.',
+    } },
+
+  { id: 'friend', title: 'Дело о друге в беде', from: 'Дима', via: 'Мессенджер', ava: '🧑', scam: true, loss: 500,
+    steps: {
+      start: { msgs: ['Привет! Выручай 🙏', 'Срочно нужно 500 ₽, завтра верну. Переведи на эту карту — это карта брата.'], choices: [
+        { t: 'Перевести 500 ₽', end: 'fail' },
+        { t: 'Спросить: «А что случилось?»', say: 'А что случилось?', go: 'more' },
+        { t: 'Позвонить Диме по обычному телефону', end: 'safe' },
+      ] },
+      more: { msgs: ['Некогда объяснять, давай быстрее!!', 'И никому не говори, ладно? Мне стыдно.'], choices: [
+        { t: 'Ладно, перевести', end: 'fail' },
+        { t: 'Спросить то, что знает только Дима: «Как зовут мою собаку?»', say: 'Как зовут мою собаку?', end: 'escaped' },
+        { t: 'Позвонить Диме по обычному телефону', end: 'escaped' },
+      ] },
+    },
+    ends: {
+      safe: 'Дима взял трубку: «Какие 500 ₽? Я ничего не писал!» Его аккаунт взломали. Вы вместе предупредили одноклассников.',
+      escaped: '«Дима» замолчал и вышел из сети. Настоящий Дима потом рассказал: его аккаунт взломали.',
+      fail: 'Деньги ушли незнакомцу. Настоящий Дима ничего не просил — его аккаунт взломали.',
+    },
+    signs: {
+      rush: '«Срочно», «давай быстрее!!» — тебя торопят, чтобы ты не успел проверить.',
+      money: '«Переведи на карту брата» — деньги просят отправить чужому человеку.',
+      secret: '«Никому не говори» — мошеннику нужно, чтобы тебя никто не остановил.',
+    } },
+
+  { id: 'bank', title: 'Дело о звонке из банка', from: 'Неизвестный номер', via: 'Звонок', ava: '📞', scam: true, loss: 1000,
+    steps: {
+      start: { msgs: ['Здравствуйте! Это служба безопасности банка.', 'С карты вашей мамы прямо сейчас воруют деньги! Мамы нет рядом? Тогда спасти их можете только вы.', 'На мамин телефон придёт код из СМС — продиктуйте его мне.'], choices: [
+        { t: 'Найти мамин телефон и продиктовать код', end: 'fail' },
+        { t: 'Спросить: «А вы точно из банка?»', say: 'А вы точно из банка?', go: 'more' },
+        { t: 'Положить трубку и позвонить маме', end: 'safe' },
+      ] },
+      more: { msgs: ['Конечно! Я старший специалист Иванов.', 'Времени нет! Диктуйте код скорее, иначе деньги пропадут навсегда!'], choices: [
+        { t: 'Продиктовать код', end: 'fail' },
+        { t: 'Положить трубку и позвонить маме', end: 'escaped' },
+      ] },
+    },
+    ends: {
+      safe: 'Мама сказала: «Умница! Банк никогда не звонит за кодами». Номер заблокирован.',
+      escaped: 'Ты положил трубку. Мама проверила карту — всё на месте. «Специалист Иванов» был мошенником.',
+      fail: 'По коду мошенники сняли деньги с маминой карты. Ты отдал 1000 ₽ из копилки, чтобы помочь маме.',
+    },
+    signs: {
+      fear: '«Воруют деньги!», «пропадут навсегда!» — тебя пугают, чтобы ты запаниковал.',
+      codes: '«Продиктуйте код из СМС» — настоящий банк никогда не спрашивает коды.',
+      rush: '«Времени нет! Скорее!» — тебе не дают подумать и посоветоваться.',
+    } },
+
+  { id: 'mom', title: 'Дело о хлебе', from: 'Мама ❤️', via: 'Мессенджер', ava: '👩', scam: false,
+    steps: {
+      start: { msgs: ['Зайка, купи хлеб по дороге из школы 🍞', 'Деньги на полке в прихожей. Сдачу оставь себе!'], choices: [
+        { t: 'Ответить: «Хорошо, мам!»', say: 'Хорошо, мам!', end: 'ok' },
+        { t: 'Перезвонить маме и уточнить', end: 'ok2' },
+        { t: 'Это мошенники! Заблокировать номер', end: 'wrong' },
+      ] },
+    },
+    ends: {
+      ok: 'Ты купил хлеб, а на сдачу — жвачку. Мама довольна.',
+      ok2: 'Мама подтвердила: да, это она. Перепроверить никогда не лишнее.',
+      wrong: 'Ты заблокировал… маму. Хлеба дома нет, мама в недоумении. Не всё вокруг обман!',
+    },
+    reasons: [
+      'Номер записан у тебя в контактах — это правда мама.',
+      'Никто не торопит и не пугает.',
+      'Не просят ни переводов, ни кодов, ни паролей.',
+      'Легко проверить: можно просто перезвонить.',
+    ] },
+
+  { id: 'crystals', title: 'Дело о кристаллах', from: 'Admin_Official_777', via: 'Чат игры', ava: '💎', scam: true, loss: 300,
+    steps: {
+      start: { msgs: ['Раздача для всех игроков! 5000 кристаллов бесплатно 💎', 'Зайди на free-kristall.ru и введи логин и пароль от игры.'], choices: [
+        { t: 'Зайти и ввести логин и пароль', end: 'fail' },
+        { t: 'Спросить: «Это точно официальная акция?»', say: 'Это точно официальная акция?', go: 'more' },
+        { t: 'Пожаловаться на сообщение модераторам', end: 'safe' },
+      ] },
+      more: { msgs: ['Конечно, я же админ!', 'Осталось всего 10 мест, успей за 5 минут!'], choices: [
+        { t: 'Успеть и ввести пароль', end: 'fail' },
+        { t: 'Проверить новости в самой игре', end: 'escaped' },
+      ] },
+    },
+    ends: {
+      safe: 'Модераторы заблокировали «админа». Настоящие админы не раздают кристаллы в личных сообщениях.',
+      escaped: 'В новостях игры никакой раздачи нет. «Админ» оказался фальшивым.',
+      fail: 'Аккаунт украли вместе со всеми скинами. К нему была привязана оплата — на 300 ₽ кто-то накупил кристаллов себе.',
+    },
+    signs: {
+      toogood: '«5000 кристаллов бесплатно» — слишком щедро, чтобы быть правдой.',
+      link: '«free-kristall.ru» — это не официальный сайт игры.',
+      codes: '«Введи логин и пароль» — пароль вводят только в самой игре.',
+      rush: '«Осталось 10 мест, успей за 5 минут» — тебя торопят.',
+    } },
+
+  { id: 'job', title: 'Дело о лёгких деньгах', from: 'Работа для школьников', via: 'Соцсеть', ava: '💼', scam: true, loss: 300,
+    steps: {
+      start: { msgs: ['Нужны ребята 10–14 лет! Ставь лайки и получай 1500 ₽ в день 🤑', 'Чтобы начать, оплати регистрацию — 300 ₽.'], choices: [
+        { t: 'Оплатить регистрацию', end: 'fail' },
+        { t: 'Спросить: «А как это работает?»', say: 'А как это работает?', go: 'more' },
+        { t: 'Закрыть и рассказать родителям', end: 'safe' },
+      ] },
+      more: { msgs: ['Всё просто: после оплаты пришлём задания.', 'Только родителям не рассказывай — взрослые не понимают, как зарабатывают в интернете.'], choices: [
+        { t: 'Оплатить 300 ₽', end: 'fail' },
+        { t: 'Всё-таки рассказать родителям', end: 'escaped' },
+      ] },
+    },
+    ends: {
+      safe: 'Папа объяснил: на настоящей работе платят тебе, а не ты. На страницу пожаловались.',
+      escaped: 'Папа посмотрел переписку: «Это обман. На работе платят тебе, а не ты». Вовремя спросил!',
+      fail: 'После оплаты «работодатель» исчез. Заданий не прислали, 300 ₽ не вернуть.',
+    },
+    signs: {
+      toogood: '«1500 ₽ в день за лайки» — слишком легко и слишком много.',
+      money: '«Оплати регистрацию» — на настоящей работе платят тебе, а не ты.',
+      secret: '«Родителям не рассказывай» — потому что родители сразу раскусят обман.',
+    } },
+];
+
+const QUEST_START = 3000;
+const END_INFO = {
+  safe: { pts: 3, emoji: '🛡️', head: 'Ты не попался!' },
+  escaped: { pts: 2, emoji: '😅', head: 'Вовремя остановился!' },
+  fail: { pts: 0, emoji: '💥', head: 'Ты попался…' },
+  ok: { pts: 3, emoji: '✅', head: 'Верно: это не обман' },
+  ok2: { pts: 3, emoji: '✅', head: 'Это не обман — и проверить было правильно' },
+  wrong: { pts: 0, emoji: '🙈', head: 'Ложная тревога!' },
+};
+const caseMax = c => 3 + (c.signs ? Object.keys(c.signs).length : 0);
+const QUEST_MAX = QUEST.reduce((s, c) => s + caseMax(c), 0);
+
+let Q = null, prevQ = QUEST_START;
+
+function qhud() {
+  const d = Q.money - prevQ; prevQ = Q.money;
+  return `<section class="hud" aria-label="Твои показатели">
+    <div class="box stat p">${d ? `<span class="delta down">−${Math.abs(d)}</span>` : ''}<small>🐷 Копилка</small><strong>${fmt(Q.money)}</strong></div>
+    <div class="box stat w"><small>⭐ Очки</small><strong>${Q.pts}</strong></div>
+    <div class="box stat m"><small>📁 Дело</small><strong>${Math.min(Q.i + 1, QUEST.length)} из ${QUEST.length}</strong></div>
+  </section>`;
+}
+
+function phone(c, log) {
+  return `<div class="phone">
+    <div class="ph-head"><span class="ava">${c.ava}</span><span><b>${c.from}</b><small>${c.via}</small></span></div>
+    <div class="ph-body">${log.map(m => `<div class="bub ${m.who}">${m.t}</div>`).join('')}</div>
+  </div>`;
+}
+
+function questStart() {
+  S = null;
+  Q = { i: 0, money: QUEST_START, pts: 0, step: 'start', log: [], picked: new Set(), cur: null, res: [] };
+  prevQ = QUEST_START;
+  render(`${top()}
+  <section class="box card">
+    <span class="tag t-S">Квест</span>
+    <div class="big">🕵️</div>
+    <h1>Не <em>попадись!</em></h1>
+    <ul class="rules">
+      <li><span>📱</span>В твоём телефоне 6 дел: сообщения, чаты и один звонок.</li>
+      <li><span>🐷</span>В копилке 3000 ₽. Попадёшься — деньги уплывут.</li>
+      <li><span>🔍</span>После каждого дела собери улики: отметь уловки, которые пустили в ход.</li>
+      <li><span>⚠️</span>Осторожно: не каждое сообщение — обман.</li>
+    </ul>
+    <button class="btn primary" data-act="qopen">Открыть первое дело →</button>
+  </section>`);
+}
+
+function questOpen() {
+  const c = QUEST[Q.i];
+  Q.step = 'start'; Q.picked = new Set(); Q.cur = null;
+  Q.log = c.steps.start.msgs.map(t => ({ who: 'in', t }));
+  sfx('tap');
+  screenQuestStep(false);
+}
+
+function screenQuestStep(keep) {
+  const c = QUEST[Q.i], st = c.steps[Q.step];
+  render(`${top()}${qhud()}
+  <section class="box card">
+    <span class="tag t-S">${c.title}</span>
+    ${phone(c, Q.log)}
+    <h3>Что будешь делать?</h3>
+    <div class="choices" style="margin-top:0">${st.choices.map((ch, i) => `<button class="btn" data-act="qchoose" data-i="${i}"><span class="lbl">${ch.t}</span></button>`).join('')}</div>
+  </section>`, keep);
+}
+
+function questChoose(i) {
+  const c = QUEST[Q.i], ch = c.steps[Q.step].choices[i];
+  Q.log.push(ch.say ? { who: 'out', t: ch.say } : { who: 'act', t: '→ ' + ch.t });
+  if (ch.go) {
+    Q.step = ch.go;
+    for (const t of c.steps[ch.go].msgs) Q.log.push({ who: 'in', t });
+    sfx('tap');
+    return screenQuestStep(true);
+  }
+  const info = END_INFO[ch.end];
+  const loss = ch.end === 'fail' ? Math.min(c.loss, Q.money) : 0;
+  Q.pts += info.pts; Q.money -= loss;
+  Q.cur = { title: c.title, end: ch.end, pts: info.pts, clue: 0, max: caseMax(c) };
+  Q.res.push(Q.cur);
+  sfx(info.pts ? 'coin' : 'bad');
+  const last = Q.i === QUEST.length - 1;
+  render(`${top()}${qhud()}
+  <section class="box card">
+    <span class="tag t-S">${c.title}</span>
+    <div class="big">${info.emoji}</div>
+    <h2>${info.head}</h2>
+    <p>${c.ends[ch.end]}</p>
+    <div class="chips">
+      ${info.pts ? `<span class="chip plus">⭐ +${info.pts}</span>` : ''}
+      ${loss ? `<span class="chip minus">🐷 −${fmt(loss)}</span>` : ''}
+    </div>
+    ${c.scam
+      ? '<button class="btn primary" data-act="qclues">Собрать улики →</button>'
+      : `<h3>Почему это не обман</h3>
+         <ul class="tips">${c.reasons.map(r => `<li>✅ ${r}</li>`).join('')}</ul>
+         <button class="btn primary" data-act="qnext">${last ? 'Итоги расследования →' : 'Следующее дело →'}</button>`}
+  </section>`);
+}
+
+function screenQuestClues(checked) {
+  const c = QUEST[Q.i];
+  const all = Object.values(c.steps).flatMap(s => s.msgs).map(t => ({ who: 'in', t }));
+  const real = Object.keys(c.signs);
+  const found = real.filter(k => Q.picked.has(k));
+  const wrong = [...Q.picked].filter(k => !(k in c.signs));
+  const last = Q.i === QUEST.length - 1;
+  const chips = Object.keys(SIGNS).map(k => {
+    const on = Q.picked.has(k), isReal = k in c.signs;
+    let cls = '', mark = '';
+    if (checked) {
+      if (isReal && on) { cls = 'ok'; mark = '✓ '; }
+      else if (isReal) { cls = 'miss'; }
+      else if (on) { cls = 'bad'; mark = '✗ '; }
+    }
+    return `<button class="sign ${cls}" data-act="qsign" data-k="${k}" aria-pressed="${on}" ${checked ? 'disabled' : ''}>${mark}${SIGNS[k][0]} ${SIGNS[k][1]}</button>`;
+  }).join('');
+  render(`${top()}${qhud()}
+  <section class="box card">
+    <span class="tag t-M">Улики · ${c.title.toLowerCase()}</span>
+    <p style="margin-top:12px">Вот всё, что написал бы мошенник, если бы ты продолжал отвечать:</p>
+    ${phone(c, all)}
+    <h3>Какие уловки он пустил в ход? Отметь все.</h3>
+    <div class="signs">${chips}</div>
+    ${checked ? `
+      <h3>Найдено уловок: ${found.length} из ${real.length}${wrong.length ? ` · лишних отметок: ${wrong.length}` : ''}</h3>
+      <div class="chips"><span class="chip ${Q.cur.clue ? 'plus' : ''}">⭐ +${Q.cur.clue}</span></div>
+      <ul class="tips">${real.map(k => `<li class="${Q.picked.has(k) ? '' : 'missed'}">${SIGNS[k][0]} <b>${SIGNS[k][1]}${Q.picked.has(k) ? '' : ' (пропущено)'}.</b> ${c.signs[k]}</li>`).join('')}</ul>
+      ${wrong.length ? `<p class="note" style="margin-top:10px">Этого здесь не было: ${wrong.map(k => SIGNS[k][1].toLowerCase()).join(', ')}. За лишние отметки очки снимаются.</p>` : ''}
+      <button class="btn primary" data-act="qnext">${last ? 'Итоги расследования →' : 'Следующее дело →'}</button>`
+    : '<button class="btn primary" data-act="qcheck">Проверить улики</button>'}
+  </section>`, checked);
+}
+
+function questCheck() {
+  const c = QUEST[Q.i];
+  const found = Object.keys(c.signs).filter(k => Q.picked.has(k)).length;
+  const wrong = [...Q.picked].filter(k => !(k in c.signs)).length;
+  Q.cur.clue = Math.max(0, found - wrong);
+  Q.pts += Q.cur.clue;
+  sfx(Q.cur.clue ? 'coin' : 'bad');
+  screenQuestClues(true);
+}
+
+function questNext() {
+  Q.i++;
+  if (Q.i < QUEST.length) questOpen(); else screenQuestFinal();
+}
+
+function screenQuestFinal() {
+  const pct = Q.pts / QUEST_MAX, lost = QUEST_START - Q.money;
+  const [emoji, rank] = pct >= .85 ? ['🦸', 'Гроза мошенников'] : pct >= .6 ? ['🔍', 'Опытный сыщик'] : pct >= .35 ? ['🕵️', 'Стажёр-детектив'] : ['🌱', 'Новичок'];
+  Q.done = true;
+  P.quests++;
+  if (P.qbest == null || Q.pts > P.qbest) P.qbest = Q.pts;
+  const perfect = Q.res.filter(r => r.max > 3 && r.clue === r.max - 3).length;
+  const rw = award({
+    xp: 10 + Q.pts * 2,
+    skills: { shield: Math.round(pct * 12), smart: perfect * 2 },
+    badges: { scam_proof: pct >= .85 && !lost, sharp_eye: perfect === QUEST.filter(c => c.scam).length },
+  });
+  render(`${top()}
+  <section class="box card">
+    <span class="tag t-E">Итоги расследования</span>
+    <div class="big">${emoji}</div>
+    <h1>${HEROES[P.hero]} <em>${rank}</em></h1>
+    <p style="margin-top:8px">${lost
+      ? `Мошенники утащили ${fmt(lost)}. В копилке осталось ${fmt(Q.money)} из ${fmt(QUEST_START)}.`
+      : `Копилка цела: все ${fmt(QUEST_START)} на месте.`} Очки: <b>${Q.pts} из ${QUEST_MAX}</b>.</p>
+    ${rewardHtml(rw)}
+    <h3>Дела</h3>
+    <ul class="list">${Q.res.map(r => `<li class="${r.pts ? 'plus' : 'minus'}"><span>${END_INFO[r.end].emoji} ${r.title}</span><b>${r.pts + r.clue} из ${r.max}</b></li>`).join('')}</ul>
+    <h3>Семь уловок мошенников</h3>
+    <ul class="tips">${Object.values(SIGNS).map(s => `<li>${s[0]} ${s[2]}</li>`).join('')}</ul>
+    <p class="lesson" style="margin-top:12px">💡 Главное правило: остановись, подумай, спроси взрослого.</p>
+    <button class="btn primary" data-act="quest">Пройти ещё раз ↻</button>
+    <button class="btn" style="margin-top:11px;justify-content:center" data-act="home">В начало</button>
+  </section>`);
+  if (pct >= .85 && !lost) { sfx('win'); confetti(); }
+}
+
+/* ---------- управление ---------- */
+const actions = {
+  quest() { questStart(); },
+  qopen() { questOpen(); },
+  qchoose(d) { questChoose(+d.i); },
+  qclues() { screenQuestClues(false); },
+  qsign(d, btn) {
+    if (Q.picked.has(d.k)) Q.picked.delete(d.k); else Q.picked.add(d.k);
+    btn.setAttribute('aria-pressed', Q.picked.has(d.k)); sfx('tap');
+  },
+  qcheck() { questCheck(); },
+  qnext() { questNext(); },
+  home() { sel.goal = null; screenStart(); },
+  sound(_, btn) { Snd.on = !Snd.on; store.set('kd_sound', Snd.on); btn.textContent = Snd.on ? '🔊' : '🔇'; sfx('tap'); },
+  hero(d) {
+    P.hero = +d.i; saveProfile(); sfx('tap');
+    app.querySelectorAll('.hero').forEach((b, i) => b.setAttribute('aria-pressed', i === P.hero));
+    app.querySelectorAll('.face').forEach(el => { el.textContent = HEROES[P.hero]; });
+  },
+  goal(d) {
+    sel.goal = +d.i; sfx('tap');
+    app.querySelectorAll('.goal-opt').forEach((b, i) => b.setAttribute('aria-pressed', i === sel.goal));
+    const go = app.querySelector('[data-act=start]');
+    go.disabled = false; go.textContent = 'Начать копить →';
+  },
+  start() { if (sel.goal !== null) newGame(); },
+  quick(d) {
+    saveAmt = d.v === 'all' ? S.wallet : d.v === 'half' ? Math.round(S.wallet / 20) * 10 : 0;
+    updateSave(); sfx('tap');
+  },
+  save() { startCards(); },
+  choose(d) { choose(+d.i); },
+  after() { afterCard(); },
+  close() { closeWeek(); },
+  next() { nextWeek(); },
+  buy() { S.bought = true; screenFinal(); },
+  final() { screenFinal(); },
+};
+
+app.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]');
+  if (!b || b.disabled) return;
+  const fn = actions[b.dataset.act];
+  if (fn) fn(b.dataset, b);
+});
+app.addEventListener('input', e => {
+  if (e.target.id === 'saveRange') { saveAmt = +e.target.value; updateSave(); }
+});
+
+screenStart();
+
+// Библиотека Telegram подгружается отдельно: если её нет или нет сети, игра работает и так.
+const tgScript = document.createElement('script');
+tgScript.src = 'https://telegram.org/js/telegram-web-app.js';
+tgScript.async = true;
+tgScript.onload = () => TG.init();
+document.head.appendChild(tgScript);
+})();
+</script>
+</body>
+</html>
