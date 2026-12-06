@@ -1221,8 +1221,10 @@ function profileCard() {
   </section>`;
 }
 
+// Десятая доля секунды тишины. Зачем она — см. Snd.wake().
+const SILENCE = 'data:audio/mpeg;base64,//uQZAAP8AAAaQAAAAgAAA0gAAABAAABpAAAACAAADSAAAAETEFNRTQuMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTQuMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//uSZECP8AAAaQAAAAgAAA0gAAABAAABpAAAACAAADSAAAAEVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVUxBTUU0LjBVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/7kmRAj/AAAGkAAAAIAAANIAAAAQAAAaQAAAAgAAA0gAAABFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FNC4wVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+5JkQI/wAABpAAAACAAADSAAAAEAAAGkAAAAIAAANIAAAARVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTQuMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//uSZECP8AAAaQAAAAgAAA0gAAABAAABpAAAACAAADSAAAAEVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVQ==';
 const Snd = {
-  on: store.get('kd_sound', true), ctx: null,
+  on: store.get('kd_sound', true), ctx: null, tag: null, primed: false,
   tunes: {
     coin: [[880, 0, .08], [1320, .07, .16]],
     spend: [[330, 0, .1], [247, .08, .16]],
@@ -1234,9 +1236,39 @@ const Snd = {
     try {
       const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null;
       this.ctx = this.ctx || new AC();
-      if (this.ctx.state === 'suspended') this.ctx.resume();
+      // после звонка или сворачивания iPhone ставит звук на паузу со своим состоянием — будим в любом случае
+      if (this.ctx.state !== 'running') { const p = this.ctx.resume(); if (p && p.catch) p.catch(() => {}); }
       return this.ctx;
     } catch (e) { return null; }
+  },
+  apple() {
+    return /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  },
+  // Вызывается на каждое касание, пока звук включён.
+  // iPhone с выключенным звонком глушит звуки страницы, но не «медиа» — как видео. Тихая дорожка в обычном плеере,
+  // запущенная касанием, переводит страницу в этот режим, и голос с сигналами становятся слышны.
+  wake() {
+    if (!this.on) return;
+    const ctx = this.audio();
+    if (ctx && !this.primed) {
+      this.primed = true;
+      try { const b = ctx.createBufferSource(); b.buffer = ctx.createBuffer(1, 1, 22050); b.connect(ctx.destination); b.start(0); } catch (e) {}
+    }
+    if (!this.apple()) return;
+    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+    try {
+      if (!this.tag) {
+        const a = this.tag = document.createElement('audio');
+        a.setAttribute('x-webkit-airplay', 'deny');
+        a.disableRemotePlayback = true; a.preload = 'auto'; a.loop = true;
+        a.src = SILENCE; a.load();
+      }
+      if (this.tag.paused) { const p = this.tag.play(); if (p && p.catch) p.catch(() => {}); }
+    } catch (e) {}
+  },
+  // звук выключили или игру свернули — тихую дорожку останавливаем, чтобы телефон не считал, что что-то играет
+  rest() {
+    try { if (this.tag && !this.tag.paused) this.tag.pause(); } catch (e) {}
   },
   play(name) {
     if (!this.on) return;
@@ -2339,7 +2371,7 @@ const actions = {
   qnext() { questNext(); },
   home() { sel.goal = null; screenStart(); },
   lang(d) { if (d.l !== LANG) { setLang(d.l); sfx('tap'); screenStart(); } },
-  sound(_, btn) { Snd.on = !Snd.on; store.set('kd_sound', Snd.on); btn.textContent = Snd.on ? '🔊' : '🔇'; if (!Snd.on) Voice.stop(); sfx('tap'); },
+  sound(_, btn) { Snd.on = !Snd.on; store.set('kd_sound', Snd.on); btn.textContent = Snd.on ? '🔊' : '🔇'; if (Snd.on) Snd.wake(); else { Voice.stop(); Snd.rest(); } sfx('tap'); },
   hero(d) {
     P.hero = +d.i; saveProfile(); sfx('tap');
     app.querySelectorAll('.hero').forEach((b, i) => b.setAttribute('aria-pressed', i === P.hero));
@@ -2365,6 +2397,9 @@ const actions = {
   final() { screenFinal(); },
 };
 
+// звук на телефоне разрешено включать только в ответ на касание, поэтому будим его раньше остальных обработчиков
+for (const ev of ['touchend', 'click']) document.addEventListener(ev, () => Snd.wake(), true);
+document.addEventListener('visibilitychange', () => { if (document.hidden) { Voice.stop(); Snd.rest(); } });
 app.addEventListener('click', e => {
   const b = e.target.closest('[data-act]');
   if (!b || b.disabled) return;
