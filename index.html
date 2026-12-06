@@ -183,6 +183,39 @@ details.more[open] summary::after{content:"▴"}
 .sign.bad{background:#ffd9d9;text-decoration:line-through}
 .tips li.missed{background:#fff;border-style:dashed}
 
+/* магазинчик */
+.card.still{animation:none}
+.card.shake{animation:shake .35s}
+@keyframes shake{20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+.ptag{font-weight:800;display:flex;align-items:center;gap:8px}
+.ptag .chip{font-size:1rem}
+.coin{display:inline-flex;align-items:center;justify-content:center;flex:none;width:52px;height:52px;border:3px solid var(--ink);border-radius:50%;background:#e6ebf2;font-weight:900;font-size:1.2rem;box-shadow:inset -3px -3px 0 rgba(30,26,51,.14);padding:0}
+.coin.c10{background:var(--yellow)}
+button.coin{cursor:pointer;box-shadow:inset -3px -3px 0 rgba(30,26,51,.14),3px 3px 0 var(--ink)}
+button.coin:active{transform:translate(2px,2px)}
+.coins{display:flex;justify-content:center;align-items:center;gap:14px;margin-top:16px}
+.coins .coin{width:64px;height:64px;font-size:1.5rem}
+.tray{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-height:76px;border:3px dashed var(--ink);border-radius:16px;padding:10px 12px;background:var(--paper);margin-top:12px}
+.tray .coin{width:42px;height:42px;font-size:1.05rem;box-shadow:inset -2px -2px 0 rgba(30,26,51,.14)}
+.tray .hint{font-size:.88rem;font-weight:800;opacity:.6}
+.tray .sum{margin-left:auto;font-size:1.3rem;font-weight:900;white-space:nowrap}
+.tray.have{margin-bottom:16px}
+.kgrid{display:flex;gap:10px;margin-top:12px}
+.kitem{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;border:3px solid var(--ink);border-radius:16px;background:#fff;padding:14px 6px 12px;box-shadow:4px 4px 0 var(--ink);cursor:pointer;font-weight:800;transition:transform .08s,box-shadow .08s}
+.kitem:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
+.kitem:disabled{opacity:.35;box-shadow:none;background:#f1efe8;cursor:not-allowed}
+.kitem .em{font-size:2.6rem;line-height:1.1}
+.kitem .nm{font-size:.9rem;text-align:center;line-height:1.15;overflow-wrap:anywhere}
+.kitem .num{font-size:1.5rem;font-weight:900;white-space:nowrap}
+.kmsg{margin-top:12px}
+.kstars{font-size:1.7rem;letter-spacing:2px;margin:12px 0 4px}
+.kstars span{filter:grayscale(1);opacity:.35}
+.newst{border:3px solid var(--ink);border-radius:16px;background:var(--mint);padding:12px;text-align:center;font-weight:900;margin-top:12px}
+.newst div{font-size:3rem;line-height:1.2}
+.album{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.album span{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:1.6rem;border:2px solid var(--ink);border-radius:12px;background:#fff3c4}
+.album span.empty{border-style:dashed;background:transparent;font-size:1rem;font-weight:900;opacity:.4}
+
 .confetti i{position:fixed;top:-24px;width:11px;height:15px;border:2px solid var(--ink);border-radius:3px;z-index:9;pointer-events:none;animation:fall linear forwards}
 @keyframes fall{to{transform:translateY(112vh) rotate(760deg)}}
 
@@ -388,6 +421,68 @@ window.LANG_BA = {
     'Семь уловок мошенников': 'Мутлашыусыларҙың ете хәйләһе',
     '💡 Главное правило: остановись, подумай, спроси взрослого.': '💡 Төп ҡағиҙә: туҡта, уйла, ололарҙан һора.',
     'Пройти ещё раз ↻': 'Тағы бер тапҡыр үтергә ↻',
+
+    // «Магазинчик»
+    'Для малышей · 5–8 лет': 'Бәләкәстәр өсөн · 5–8 йәш',
+    'Магазинчик': 'Бәләкәй кибет',
+    'Считай монетки, выбирай покупки и собирай наклейки.': 'Тәңкәләрҙе һана, әйберҙәр һайла һәм наклейкалар йый.',
+    'Наклеек собрано: {a} из {b}.': 'Йыйылған наклейкалар: {a} / {b}.',
+    'Играть →': 'Уйнарға →',
+    'Идём в <em>магазинчик!</em>': '<em>Кибеткә</em> барабыҙ!',
+    'Считай монетки и плати за покупки.': 'Тәңкәләрҙе һана һәм һатып алған әйберҙәрең өсөн түлә.',
+    'Ответишь с первого раза — получишь звезду.': 'Беренсе тапҡырҙан дөрөҫ яуап бирһәң — йондоҙ алаһың.',
+    'В конце — наклейка в альбом.': 'Аҙаҡта — альбомға наклейка.',
+    'Сколько тебе лет?': 'Һиңә нисә йәш?',
+    '5–6 лет': '5–6 йәш',
+    '7–8 лет': '7–8 йәш',
+    'Считаем до 10': '10-ға тиклем һанайбыҙ',
+    'Считаем до 30 и учимся считать сдачу': '30-ға тиклем һанайбыҙ һәм сдачаны иҫәпләргә өйрәнәбеҙ',
+    'Заплати за покупку': 'Әйбер өсөн түлә',
+    'Нажимай на монетки': 'Тәңкәләргә баҫ',
+    'Многовато! Убери монетку.': 'Артыҡ күп! Бер тәңкәне алып ҡуй.',
+    'Монеток слишком много. Возьми покрупнее.': 'Тәңкәләр артыҡ күп. Эрерәген ал.',
+    'Что дороже?': 'Ҡайһыһы ҡиммәтерәк?',
+    'Что дешевле?': 'Ҡайһыһы арзаныраҡ?',
+    'У тебя:': 'Һиндә:',
+    'Хватит на покупку?': 'Һатып алырға етәме?',
+    'Хватит': 'Етә',
+    'Не хватит': 'Етмәй',
+    'Цена {p}. Ты даёшь {m}.': 'Хаҡы {p}. Һин {m} бирәһең.',
+    'Сколько сдачи?': 'Күпме сдача бирерҙәр?',
+    'Что нужнее?': 'Ҡайһыһы кәрәгерәк?',
+    'Попробуй ещё раз.': 'Тағы бер һынап ҡара.',
+    'Верно!': 'Дөрөҫ!',
+    'Получилось!': 'Килеп сыҡты!',
+    'Одна монетка — и готово!': 'Бер тәңкә — һәм әҙер!',
+    '{a} — больше, {b} — меньше.': '{a} — күберәк, {b} — әҙерәк.',
+    'У тебя {h}, а нужно {p}. Хватит!': 'Һиндә {h}, ә {p} кәрәк. Етә!',
+    'У тебя {h}, а нужно {p}. Не хватает {d}.': 'Һиндә {h}, ә {p} кәрәк. {d} етмәй.',
+    'Сначала покупают нужное. На приятное — если деньги останутся.': 'Тәүҙә кәрәкле нәмәне һатып алалар. Күңелле нәмәгә — аҡса ҡалһа.',
+    'Покупки <em>сделаны!</em>': 'Бөтәһе лә <em>һатып алынды!</em>',
+    'Звёзд: {a} из {b}': 'Йондоҙҙар: {a} / {b}',
+    'Новая наклейка!': 'Яңы наклейка!',
+    'Новые наклейки!': 'Яңы наклейкалар!',
+    'Альбом наклеек: {a} из {b}': 'Наклейкалар альбомы: {a} / {b}',
+    'Все наклейки собраны!': 'Бөтә наклейкалар йыйылды!',
+    'Меткий счёт': 'Теүәл иҫәп',
+    'получи все звёзды в «Магазинчике»': '«Бәләкәй кибет»тә бөтә йондоҙҙарҙы ал',
+    'Альбом': 'Альбом',
+    'собери все наклейки': 'бөтә наклейкаларҙы йый',
+    // товары
+    'Конфета': 'Кәнфит', 'Карандаш': 'Ҡәләм', 'Яблоко': 'Алма', 'Морковка': 'Кишер', 'Печенье': 'Печенье', 'Шарик': 'Шар',
+    'Сок': 'Һут', 'Хлеб': 'Икмәк', 'Молоко': 'Һөт', 'Тетрадь': 'Дәфтәр', 'Мороженое': 'Туңдырма', 'Сыр': 'Сыр',
+    'Мяч': 'Туп', 'Мишка': 'Айыу', 'Машинка': 'Машина', 'Книга': 'Китап',
+    // «что нужнее?»
+    'Идёт дождь.': 'Ямғыр яуа.', 'Зонт': 'Ҡулсатыр',
+    'На улице мороз.': 'Тышта һыуыҡ.', 'Варежки': 'Бейәләй',
+    'Очень хочется есть.': 'Бик ашағың килә.', 'Суп': 'Аш', 'Наклейки': 'Наклейкалар',
+    'Тетрадь закончилась, а завтра в школу.': 'Дәфтәр бөттө, ә иртәгә мәктәпкә барырға.',
+    'Обувь стала мала.': 'Аяҡ кейеме бәләкәй булып ҡалды.', 'Обувь': 'Аяҡ кейеме',
+    'Закончилась зубная паста.': 'Теш пастаһы бөттө.', 'Зубная паста': 'Теш пастаһы',
+    'У тебя болит горло.': 'Тамағың ауырта.', 'Лекарство': 'Дарыу',
+    'Нужно доехать до бабушки.': 'Өләсәйгә барырға кәрәк.', 'Билет': 'Билет', 'Чипсы': 'Чипсы',
+    'Дома перегорела лампочка.': 'Өйҙә лампочка янып сыҡты.', 'Лампочка': 'Лампочка', 'Игра': 'Уйын',
+    'Карандаш сломался, а на уроке рисование.': 'Ҡәләм һынды, ә дәрестә һүрәт төшөрәһе бар.',
   },
 
   lessons: {
@@ -983,7 +1078,7 @@ const TG = {
     this.safe(() => w.disableVerticalSwipes());
     this.safe(() => w.BackButton.onClick(() => actions.home()));
     this.cloudLoad();
-    if (!S && !Q) screenStart(); else this.sync();
+    if (!S && !Q && !K) screenStart(); else this.sync();
   },
   name() {
     const u = this.on && this.app.initDataUnsafe && this.app.initDataUnsafe.user;
@@ -992,7 +1087,7 @@ const TG = {
   // кнопка «Назад» в шапке Telegram и вопрос «точно закрыть?» посреди партии
   sync() {
     if (!this.on) return;
-    const playing = !!(S || Q), unfinished = playing && !(S && S.done) && !(Q && Q.done);
+    const playing = !!(S || Q || K), unfinished = !!((S && !S.done) || (Q && !Q.done) || (K && K.plan && !K.done));
     this.safe(() => playing ? this.app.BackButton.show() : this.app.BackButton.hide());
     this.safe(() => unfinished ? this.app.enableClosingConfirmation() : this.app.disableClosingConfirmation());
   },
@@ -1017,7 +1112,7 @@ const TG = {
       if (err || !val) return;
       try {
         const cloud = normProfile(JSON.parse(val));
-        if (cloud.xp > P.xp) { P = cloud; store.set('kd_profile', P); if (!S && !Q) screenStart(); }
+        if (cloud.xp > P.xp) { P = cloud; store.set('kd_profile', P); if (!S && !Q && !K) screenStart(); }
       } catch (e) {}
     }));
   },
@@ -1045,15 +1140,17 @@ const BADGES = {
   scam_proof: ['🛡️', 'Гроза мошенников', 'пройди квест почти без ошибок и не потеряй ни рубля'],
   sharp_eye: ['🔍', 'Зоркий глаз', 'найди все уловки во всех делах квеста'],
   wise: ['📚', 'Знаток', 'собери 15 правил о деньгах'],
+  shop_stars: ['🛒', 'Меткий счёт', 'получи все звёзды в «Магазинчике»'],
+  album: ['📒', 'Альбом', 'собери все наклейки'],
 };
 
 function normProfile(p) {
-  const d = { v: 1, hero: 0, xp: 0, games: 0, quests: 0, skills: { save: 0, earn: 0, shield: 0, smart: 0 }, trophies: [], badges: [], lessons: [], best: {}, qbest: null };
+  const d = { v: 1, hero: 0, xp: 0, games: 0, quests: 0, skills: { save: 0, earn: 0, shield: 0, smart: 0 }, trophies: [], badges: [], lessons: [], stickers: [], shop: 0, best: {}, qbest: null };
   if (!p || typeof p !== 'object') return d;
   const arr = a => Array.isArray(a) ? a.filter(x => typeof x === 'string') : [];
   const num = (v, max) => Math.max(0, Math.min(max, Math.round(+v) || 0));
   const out = { ...d, hero: num(p.hero, HEROES.length - 1), xp: num(p.xp, 1e6), games: num(p.games, 1e6), quests: num(p.quests, 1e6),
-    trophies: arr(p.trophies), badges: arr(p.badges), lessons: arr(p.lessons),
+    trophies: arr(p.trophies), badges: arr(p.badges), lessons: arr(p.lessons), stickers: arr(p.stickers), shop: num(p.shop, 1e6),
     best: p.best && typeof p.best === 'object' ? p.best : {}, qbest: p.qbest == null ? null : num(p.qbest, 999) };
   for (const k in d.skills) out.skills[k] = num(p.skills && p.skills[k], 100);
   return out;
@@ -1111,6 +1208,8 @@ function profileCard() {
       <div class="skills">${Object.keys(SKILLS).map(k => `<div class="skill"><span>${SKILLS[k][0]} ${t(SKILLS[k][1])}</span><div class="bar"><i style="width:${P.skills[k]}%"></i></div><b>${P.skills[k]}</b></div>`).join('')}</div>
       <h3>${t('Полка с мечтами')}</h3>
       <div class="shelf">${GOALS.map(g => `<span class="${P.trophies.includes(g.id) ? '' : 'empty'}" title="${t(g.name)}">${g.emoji}</span>`).join('')}</div>
+      <h3>${t('Альбом наклеек: {a} из {b}', { a: mySt().length, b: STICKERS.length })}</h3>
+      ${albumHtml()}
       <h3>${t('Награды: {a} из {b}', { a: P.badges.filter(k => k in BADGES).length, b: Object.keys(BADGES).length })}</h3>
       <ul class="badges">${Object.keys(BADGES).map(k => `<li class="${P.badges.includes(k) ? '' : 'locked'}">${BADGES[k][0]} <b>${t(BADGES[k][1])}</b> — ${t(BADGES[k][2])}</li>`).join('')}</ul>
       <p class="note" style="margin-top:12px">${t('📚 Правил о деньгах собрано: {a} из {b}. Сыграно игр: {g}, квестов: {q}.', { a: P.lessons.filter(k => k in LESSONS).length, b: Object.keys(LESSONS).length, g: P.games, q: P.quests })}</p>
@@ -1210,7 +1309,7 @@ function render(html, keepScroll) {
 
 function top() {
   // язык меняется только на главном экране, чтобы партия не сменила язык на полпути
-  const langs = !S && !Q
+  const langs = !S && !Q && !K
     ? `<span class="langs" role="group" aria-label="Язык · Тел">${LANGS.map(([l, n]) => `<button class="lang" data-act="lang" data-l="${l}" aria-pressed="${LANG === l}">${n}</button>`).join('')}</span>`
     : '';
   return `<header class="top">
@@ -1241,9 +1340,17 @@ function hud() {
 
 /* ---------- экраны ---------- */
 function screenStart() {
-  S = null; Q = null;
+  S = null; Q = null; K = null;
   const best = P.best, qbest = P.qbest;
   render(`${top()}${profileCard()}
+  <section class="box card">
+    <span class="tag t-E">${t('Для малышей · 5–8 лет')}</span>
+    <div class="big">🛒</div>
+    <h2>${t('Магазинчик')}</h2>
+    <p>${t('Считай монетки, выбирай покупки и собирай наклейки.')}</p>
+    ${mySt().length ? `<p class="note">${t('Наклеек собрано: {a} из {b}.', { a: mySt().length, b: STICKERS.length })}</p>` : ''}
+    <button class="btn primary" data-act="kid">${t('Играть →')}</button>
+  </section>
   <section class="box card">
     <span class="tag t-T">${t('Игра «Карманные деньги»')}</span>
     <div class="big">🐷</div>
@@ -1730,7 +1837,7 @@ function phone(c, log) {
 }
 
 function questStart() {
-  S = null;
+  S = null; K = null;
   Q = { i: 0, money: QUEST_START, pts: 0, step: 'start', log: [], picked: new Set(), cur: null, res: [] };
   prevQ = QUEST_START;
   render(`${top()}
@@ -1883,8 +1990,259 @@ function screenQuestFinal() {
   if (pct >= .85 && !lost) { sfx('win'); confetti(); }
 }
 
+/* ---------- «Магазинчик»: игра для малышей 5–8 лет ---------- */
+// Мало текста и крупные кнопки. Проиграть нельзя: неверный ответ гаснет, и можно пробовать дальше.
+// Звезду дают за ответ с первой попытки.
+const SHOP = [ // [картинка, название, ценовая ступень]
+  ['🍬', 'Конфета', 0], ['✏️', 'Карандаш', 0], ['🍎', 'Яблоко', 0], ['🥕', 'Морковка', 0], ['🍪', 'Печенье', 0], ['🎈', 'Шарик', 0],
+  ['🥤', 'Сок', 1], ['🍞', 'Хлеб', 1], ['🥛', 'Молоко', 1], ['📒', 'Тетрадь', 1], ['🍦', 'Мороженое', 1], ['🧀', 'Сыр', 1],
+  ['⚽', 'Мяч', 2], ['🧸', 'Мишка', 2], ['🚗', 'Машинка', 2], ['📚', 'Книга', 2],
+];
+const NEEDS = [ // [картинка, что случилось, нужное, приятное]
+  ['☔', 'Идёт дождь.', ['☂️', 'Зонт'], ['🍦', 'Мороженое']],
+  ['🥶', 'На улице мороз.', ['🧤', 'Варежки'], ['🎈', 'Шарик']],
+  ['😋', 'Очень хочется есть.', ['🍲', 'Суп'], ['✨', 'Наклейки']],
+  ['🎒', 'Тетрадь закончилась, а завтра в школу.', ['📒', 'Тетрадь'], ['🍬', 'Конфета']],
+  ['🦶', 'Обувь стала мала.', ['👟', 'Обувь'], ['🚗', 'Машинка']],
+  ['😬', 'Закончилась зубная паста.', ['🦷', 'Зубная паста'], ['🍪', 'Печенье']],
+  ['🤒', 'У тебя болит горло.', ['💊', 'Лекарство'], ['🧸', 'Мишка']],
+  ['🚌', 'Нужно доехать до бабушки.', ['🎫', 'Билет'], ['🍟', 'Чипсы']],
+  ['🌙', 'Дома перегорела лампочка.', ['💡', 'Лампочка'], ['🎮', 'Игра']],
+  ['🖍️', 'Карандаш сломался, а на уроке рисование.', ['✏️', 'Карандаш'], ['✨', 'Наклейки']],
+];
+const STICKERS = ['🚀', '🌈', '🦖', '🍉', '🐳', '🎸', '🏰', '🦋', '🍩', '🤖', '🐝', '🌻'];
+// Уровень 0 — для 5–6 лет, уровень 1 — для 7–8 лет.
+const K_PLAN = [
+  ['pay', 'pay', 'pay', 'more', 'enough', 'enough', 'need', 'need'],
+  ['pay', 'pay', 'more', 'enough', 'change', 'change', 'need', 'need'],
+];
+const K_COINS = [[1, 2, 5], [1, 2, 5, 10]];
+const K_PRICE = [[[1, 3], [3, 6], [6, 10]], [[2, 8], [8, 18], [15, 30]]];
+const K_TRAY = 12;
+
+let K = null;
+const rint = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const sumOf = a => a.reduce((x, y) => x + y, 0);
+const coinHtml = (v, attrs) => attrs ? `<button class="coin c${v}" ${attrs}>${v}</button>` : `<span class="coin c${v}">${v}</span>`;
+const mySt = () => P.stickers.filter(x => STICKERS.includes(x));
+const albumHtml = () => `<div class="album">${STICKERS.map(x => P.stickers.includes(x) ? `<span>${x}</span>` : '<span class="empty">?</span>').join('')}</div>`;
+
+// Раскладывает сумму на монеты: чаще крупными, иногда помельче, чтобы было что считать.
+function coinsFor(sum, coins) {
+  const desc = coins.slice().sort((a, b) => b - a), out = [];
+  let rest = sum;
+  while (rest > 0) {
+    const fit = desc.filter(c => c <= rest);
+    const c = out.length >= 4 || Math.random() < .65 ? fit[0] : rnd(fit);
+    out.push(c); rest -= c;
+  }
+  return out;
+}
+
+function kRound(type) {
+  const lvl = K.lvl;
+  const item = () => { const it = rnd(SHOP), [a, b] = K_PRICE[lvl][it[2]]; return { e: it[0], n: it[1], p: rint(a, b) }; };
+  if (type === 'pay') return { type, it: item(), tray: [], off: [] };
+  if (type === 'more') {
+    const its = [];
+    while (its.length < (lvl ? 3 : 2)) { const it = item(); if (!its.some(x => x.p === it.p || x.e === it.e)) its.push(it); }
+    const max = Math.random() < .5, ps = its.map(x => x.p);
+    return { type, its, max, ans: ps.indexOf(max ? Math.max(...ps) : Math.min(...ps)), off: [] };
+  }
+  if (type === 'enough') {
+    const it = item(), yes = Math.random() < .5, d = lvl ? 4 : 2;
+    if (it.p < 2) it.p = 2;
+    const have = yes ? it.p + rint(0, d) : it.p - rint(1, Math.min(d, it.p - 1));
+    return { type, it, have, coins: coinsFor(have, K_COINS[lvl]), ans: yes ? 0 : 1, off: [] };
+  }
+  if (type === 'change') {
+    const p = rint(3, 19), m = p < 10 ? 10 : 20, a = m - p, set = new Set([a]);
+    while (set.size < 3) { const x = a + rint(-2, 2); if (x > 0 && x < m) set.add(x); }
+    const opts = shuffle([...set]);
+    return { type, it: { ...item(), p }, m, opts, ans: opts.indexOf(a), off: [] };
+  }
+  const order = shuffle([0, 1]);
+  return { type: 'need', s: K.needs.pop(), order, ans: order.indexOf(0), off: [] };
+}
+
+function screenKidIntro() {
+  S = null; Q = null; K = { intro: true };
+  render(`${top()}
+  <section class="box card">
+    <span class="tag t-E">${t('Для малышей · 5–8 лет')}</span>
+    <div class="big">🛒</div>
+    <h1>${t('Идём в <em>магазинчик!</em>')}</h1>
+    <ul class="rules">
+      <li><span>💰</span>${t('Считай монетки и плати за покупки.')}</li>
+      <li><span>⭐</span>${t('Ответишь с первого раза — получишь звезду.')}</li>
+      <li><span>🎁</span>${t('В конце — наклейка в альбом.')}</li>
+    </ul>
+    <h3>${t('Сколько тебе лет?')}</h3>
+    <div class="choices" style="margin-top:0">
+      <button class="btn goal-opt" data-act="kstart" data-l="0"><span class="em">🐣</span><span class="lbl">${t('5–6 лет')}<small>${t('Считаем до 10')}</small></span></button>
+      <button class="btn goal-opt" data-act="kstart" data-l="1"><span class="em">🐥</span><span class="lbl">${t('7–8 лет')}<small>${t('Считаем до 30 и учимся считать сдачу')}</small></span></button>
+    </div>
+  </section>`);
+}
+
+function kidStart(lvl) {
+  lvl = lvl === 1 ? 1 : 0;
+  K = { lvl, i: 0, stars: 0, needOk: 0, plan: shuffle(K_PLAN[lvl]), needs: shuffle(NEEDS), cur: null, done: false };
+  K.cur = kRound(K.plan[0]);
+  sfx('tap');
+  screenKid();
+}
+
+function khud() {
+  return `<section class="box goal">
+    <div class="row"><span>🛒 ${t('Магазинчик')}</span><span>⭐ ${K.stars}</span></div>
+    <div class="weeks">${K.plan.map((_, i) => `<i class="${i < K.i ? 'done' : i === K.i ? 'now' : ''}"></i>`).join('')}</div>
+  </section>`;
+}
+const kHead = () => `<span class="count">${t('{a} из {b}', { a: K.i + 1, b: K.plan.length })}</span>
+    <span class="tag t-E">${t('Магазинчик')}</span>`;
+
+function screenKid() {
+  const r = K.cur, again = !!r.seen;
+  const anim = r.shake ? 'shake' : again ? 'still' : '';
+  r.shake = false; r.seen = true;
+  const opt = (i, inner) => `<button class="kitem" data-act="kpick" data-i="${i}" ${r.off.includes(i) ? 'disabled' : ''}>${inner}</button>`;
+  const thing = (e, n) => `<span class="em">${e}</span><span class="nm">${t(n)}</span>`;
+  const price = it => `<p class="ptag">${t(it.n)} <span class="chip">${fmt(it.p)}</span></p>`;
+  let body;
+  if (r.type === 'pay') {
+    body = `<div class="big">${r.it.e}</div>
+    <h2>${t('Заплати за покупку')}</h2>
+    ${price(r.it)}
+    <div class="tray">${r.tray.length
+      ? r.tray.map((v, i) => coinHtml(v, `data-act="kun" data-i="${i}"`)).join('')
+      : `<span class="hint">${t('Нажимай на монетки')}</span>`}<b class="sum">${fmt(sumOf(r.tray))}</b></div>
+    <div class="coins">${K_COINS[K.lvl].map(v => coinHtml(v, `data-act="kcoin" data-v="${v}"`)).join('')}</div>`;
+  } else if (r.type === 'more') {
+    body = `<div class="big">🔎</div>
+    <h2>${r.max ? t('Что дороже?') : t('Что дешевле?')}</h2>
+    <div class="kgrid">${r.its.map((it, i) => opt(i, `${thing(it.e, it.n)}<span class="chip">${fmt(it.p)}</span>`)).join('')}</div>`;
+  } else if (r.type === 'enough') {
+    body = `<div class="big">${r.it.e}</div>
+    ${price(r.it)}
+    <div class="tray have"><span class="hint">${t('У тебя:')}</span>${r.coins.map(v => coinHtml(v)).join('')}</div>
+    <h2>${t('Хватит на покупку?')}</h2>
+    <div class="kgrid">${opt(0, thing('👍', 'Хватит'))}${opt(1, thing('👎', 'Не хватит'))}</div>`;
+  } else if (r.type === 'change') {
+    body = `<div class="big">${r.it.e}</div>
+    <p>${t('Цена {p}. Ты даёшь {m}.', { p: fmt(r.it.p), m: fmt(r.m) })}</p>
+    <h2>${t('Сколько сдачи?')}</h2>
+    <div class="kgrid">${r.opts.map((x, i) => opt(i, `<span class="num">${fmt(x)}</span>`)).join('')}</div>`;
+  } else {
+    body = `<div class="big">${r.s[0]}</div>
+    <p>${t(r.s[1])}</p>
+    <h2>${t('Что нужнее?')}</h2>
+    <div class="kgrid">${r.order.map((k, i) => opt(i, thing(r.s[2 + k][0], r.s[2 + k][1]))).join('')}</div>`;
+  }
+  render(`${top()}${khud()}
+  <section class="box card ${anim}">
+    ${kHead()}
+    ${body}
+    ${r.msg ? `<p class="note bad kmsg">${r.msg}</p>` : ''}
+  </section>`, again);
+}
+
+function kSolved() {
+  const r = K.cur, first = !r.miss;
+  r.done = true;
+  let why;
+  if (r.type === 'pay') why = r.tray.length > 1 ? `${r.tray.slice().sort((a, b) => b - a).join(' + ')} = ${fmt(r.it.p)}` : t('Одна монетка — и готово!');
+  else if (r.type === 'more') { const ps = r.its.map(x => x.p).sort((a, b) => b - a); why = t('{a} — больше, {b} — меньше.', { a: fmt(ps[0]), b: fmt(ps[ps.length - 1]) }); }
+  else if (r.type === 'enough') why = r.have >= r.it.p
+    ? t('У тебя {h}, а нужно {p}. Хватит!', { h: fmt(r.have), p: fmt(r.it.p) })
+    : t('У тебя {h}, а нужно {p}. Не хватает {d}.', { h: fmt(r.have), p: fmt(r.it.p), d: fmt(r.it.p - r.have) });
+  else if (r.type === 'change') why = `${fmt(r.m)} − ${fmt(r.it.p)} = ${fmt(r.m - r.it.p)}`;
+  else why = t('Сначала покупают нужное. На приятное — если деньги останутся.');
+  if (first) { K.stars++; if (r.type === 'need') K.needOk++; }
+  sfx('coin');
+  render(`${top()}${khud()}
+  <section class="box card">
+    ${kHead()}
+    <div class="big">${first ? '🎉' : '👍'}</div>
+    <h2>${first ? t('Верно!') : t('Получилось!')}</h2>
+    ${first ? '<div class="chips"><span class="chip plus">⭐ +1</span></div>' : ''}
+    <div class="lesson">💡 ${why}</div>
+    <button class="btn primary" data-act="knext">${t('Дальше →')}</button>
+  </section>`);
+}
+
+// монетка легла на прилавок или ушла с него
+function kTray() {
+  const r = K.cur, sum = sumOf(r.tray);
+  if (sum === r.it.p) return kSolved();
+  if (sum > r.it.p) { r.miss = true; r.shake = true; r.msg = t('Многовато! Убери монетку.'); sfx('spend'); }
+  else { r.msg = ''; sfx('tap'); }
+  screenKid();
+}
+
+function kPick(i) {
+  const r = K.cur;
+  if (r.done || r.off.includes(i)) return;
+  if (i === r.ans) return kSolved();
+  r.off.push(i); r.miss = true; r.shake = true; r.msg = t('Попробуй ещё раз.');
+  sfx('spend');
+  screenKid();
+}
+
+function kNext() {
+  K.i++;
+  if (K.i >= K.plan.length) return screenKidFinal();
+  K.cur = kRound(K.plan[K.i]);
+  sfx('tap');
+  screenKid();
+}
+
+function screenKidFinal() {
+  const n = K.plan.length, all = K.stars === n;
+  K.done = true;
+  P.shop++;
+  // одна наклейка за игру, вторая — за все звёзды
+  const fresh = [];
+  for (let i = 0; i < (all ? 2 : 1); i++) {
+    const left = STICKERS.filter(x => !P.stickers.includes(x));
+    if (left.length) { const x = rnd(left); P.stickers.push(x); fresh.push(x); }
+  }
+  const rw = award({
+    xp: 8 + K.stars * 3,
+    skills: { smart: Math.round(K.stars / 2), save: K.needOk },
+    badges: { shop_stars: all, album: mySt().length >= STICKERS.length },
+  });
+  const mine = mySt().length;
+  render(`${top()}
+  <section class="box card">
+    <span class="tag t-E">${t('Магазинчик')}</span>
+    <div class="big">🛍️</div>
+    <h1>${t('Покупки <em>сделаны!</em>')}</h1>
+    <div class="kstars">${'⭐'.repeat(K.stars)}<span>${'⭐'.repeat(n - K.stars)}</span></div>
+    <p><b>${t('Звёзд: {a} из {b}', { a: K.stars, b: n })}</b></p>
+    ${fresh.length ? `<div class="newst">${fresh.length > 1 ? t('Новые наклейки!') : t('Новая наклейка!')}<div>${fresh.join(' ')}</div></div>` : ''}
+    ${rewardHtml(rw)}
+    <h3>${mine >= STICKERS.length ? t('Все наклейки собраны!') : t('Альбом наклеек: {a} из {b}', { a: mine, b: STICKERS.length })}</h3>
+    ${albumHtml()}
+    <button class="btn primary" data-act="kid">${t('Сыграть ещё раз ↻')}</button>
+    <button class="btn" style="margin-top:11px;justify-content:center" data-act="home">${t('В начало')}</button>
+  </section>`);
+  if (all) { sfx('win'); confetti(); }
+}
+
 /* ---------- управление ---------- */
 const actions = {
+  kid() { screenKidIntro(); },
+  kstart(d) { kidStart(+d.l); },
+  kcoin(d) {
+    const r = K.cur;
+    if (r.done) return;
+    if (r.tray.length >= K_TRAY) { r.shake = true; r.msg = t('Монеток слишком много. Возьми покрупнее.'); sfx('spend'); return screenKid(); }
+    r.tray.push(+d.v); kTray();
+  },
+  kun(d) { const r = K.cur; if (r.done) return; r.tray.splice(+d.i, 1); kTray(); },
+  kpick(d) { kPick(+d.i); },
+  knext() { kNext(); },
   quest() { questStart(); },
   qopen() { questOpen(); },
   qchoose(d) { questChoose(+d.i); },
