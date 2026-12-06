@@ -89,6 +89,7 @@ h3{font-size:1rem;font-weight:900;margin:18px 0 8px}
 .chip{flex:none;font-size:.82rem;font-weight:900;padding:3px 9px;border-radius:999px;border:2px solid var(--ink);background:var(--paper);white-space:nowrap}
 .chip.minus{background:#ffd9d9}.chip.plus{background:#c9f5e0}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 12px}
+.ver{margin:18px 0 4px;text-align:center;font-size:.72rem;color:#8a86a0}
 .note{background:#fff3c4;border:2px dashed var(--ink);border-radius:14px;padding:9px 12px;font-size:.93rem;font-weight:700}
 .note.bad{background:#ffe3e3}
 .lesson{background:#e9f4ff;border:2px solid var(--ink);border-radius:14px;padding:10px 12px;font-weight:800;font-size:.95rem;margin-top:4px}
@@ -1221,10 +1222,16 @@ function profileCard() {
   </section>`;
 }
 
+const BUILD = '2026-12-06.3';   // видна внизу главного экрана: по ней понятно, обновилась ли игра в Telegram
+const b64 = bytes => {
+  let str = '';
+  for (let i = 0; i < bytes.length; i += 8192) str += String.fromCharCode.apply(null, bytes.subarray(i, i + 8192));
+  return btoa(str);
+};
 // Десятая доля секунды тишины. Зачем она — см. Snd.wake().
 const SILENCE = 'data:audio/mpeg;base64,//uQZAAP8AAAaQAAAAgAAA0gAAABAAABpAAAACAAADSAAAAETEFNRTQuMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTQuMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//uSZECP8AAAaQAAAAgAAA0gAAABAAABpAAAACAAADSAAAAEVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVUxBTUU0LjBVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/7kmRAj/AAAGkAAAAIAAANIAAAAQAAAaQAAAAgAAA0gAAABFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FNC4wVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+5JkQI/wAABpAAAACAAADSAAAAEAAAGkAAAAIAAANIAAAARVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTQuMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//uSZECP8AAAaQAAAAgAAA0gAAABAAABpAAAACAAADSAAAAEVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVQ==';
 const Snd = {
-  on: store.get('kd_sound', true), ctx: null, tag: null, primed: false,
+  on: store.get('kd_sound', true), ctx: null, els: {}, wavs: {},
   tunes: {
     coin: [[880, 0, .08], [1320, .07, .16]],
     spend: [[330, 0, .1], [247, .08, .16]],
@@ -1244,34 +1251,64 @@ const Snd = {
   apple() {
     return /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   },
-  // Вызывается на каждое касание, пока звук включён.
-  // iPhone с выключенным звонком глушит звуки страницы, но не «медиа» — как видео. Тихая дорожка в обычном плеере,
-  // запущенная касанием, переводит страницу в этот режим, и голос с сигналами становятся слышны.
-  wake() {
-    if (!this.on) return;
-    const ctx = this.audio();
-    if (ctx && !this.primed) {
-      this.primed = true;
-      try { const b = ctx.createBufferSource(); b.buffer = ctx.createBuffer(1, 1, 22050); b.connect(ctx.destination); b.start(0); } catch (e) {}
+  // Обычный плеер страницы. Его звук телефон считает «медиа», как видео: iPhone не глушит его в беззвучном режиме,
+  // громкость меняется кнопками сбоку. Голос идёт через плеер везде, сигналы — на iPhone (там иначе тишина).
+  player(name) {
+    let el = this.els[name];
+    if (!el) {
+      el = this.els[name] = document.createElement('audio');
+      el.preload = 'auto'; el.disableRemotePlayback = true;
+      el.setAttribute('x-webkit-airplay', 'deny');
+      el.addEventListener('playing', () => { el.ok = true; });
     }
-    if (!this.apple()) return;
-    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+    return el;
+  },
+  run(name, src) {
     try {
-      if (!this.tag) {
-        const a = this.tag = document.createElement('audio');
-        a.setAttribute('x-webkit-airplay', 'deny');
-        a.disableRemotePlayback = true; a.preload = 'auto'; a.loop = true;
-        a.src = SILENCE; a.load();
-      }
-      if (this.tag.paused) { const p = this.tag.play(); if (p && p.catch) p.catch(() => {}); }
+      const el = this.player(name);
+      el.src = src;
+      const p = el.play(); if (p && p.catch) p.catch(() => {});
     } catch (e) {}
   },
-  // звук выключили или игру свернули — тихую дорожку останавливаем, чтобы телефон не считал, что что-то играет
-  rest() {
-    try { if (this.tag && !this.tag.paused) this.tag.pause(); } catch (e) {}
+  halt(name) {
+    // тишину с первого касания не прерываем: пусть плеер доиграет её и останется разрешённым
+    try { const el = this.els[name]; if (el && el.src !== SILENCE) el.pause(); } catch (e) {}
+  },
+  // Вызывается на каждое касание, пока звук включён. Телефон разрешает плееру играть только в ответ на касание,
+  // зато потом — уже без него. Поэтому на первом касании каждый плеер играет десятую долю секунды тишины.
+  wake() {
+    if (!this.on) return;
+    const apple = this.apple();
+    if (!apple) this.audio();
+    for (const name of apple ? ['voice', 'beep'] : ['voice']) {
+      const el = this.player(name);
+      if (!el.ok && el.paused) this.run(name, SILENCE);
+    }
+  },
+  // сигнал в виде звукового файла — для плеера
+  wav(name) {
+    if (this.wavs[name]) return this.wavs[name];
+    const R = 22050, tune = this.tunes[name];
+    const len = Math.ceil(R * (Math.max(...tune.map(([, at, d]) => at + d)) + .05));
+    const bytes = new Uint8Array(44 + len * 2), view = new DataView(bytes.buffer), pcm = new Float32Array(len);
+    for (const [f, at, d] of tune) {
+      const from = Math.floor(at * R), n = Math.floor(d * R), rise = R * .012;
+      for (let i = 0; i < n; i++) {
+        const x = (i * f / R) % 1, wave = 4 * Math.abs(x - .5) - 1;
+        pcm[from + i] += wave * (i < rise ? i / rise : Math.pow(.001, (i - rise) / (n - rise))) * .16;
+      }
+    }
+    const put = (at, text) => { for (let i = 0; i < text.length; i++) bytes[at + i] = text.charCodeAt(i); };
+    put(0, 'RIFF'); view.setUint32(4, 36 + len * 2, true); put(8, 'WAVEfmt ');
+    view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, 1, true);
+    view.setUint32(24, R, true); view.setUint32(28, R * 2, true); view.setUint16(32, 2, true); view.setUint16(34, 16, true);
+    put(36, 'data'); view.setUint32(40, len * 2, true);
+    for (let i = 0; i < len; i++) view.setInt16(44 + i * 2, Math.max(-1, Math.min(1, pcm[i])) * 32767, true);
+    return this.wavs[name] = 'data:audio/wav;base64,' + b64(bytes);
   },
   play(name) {
     if (!this.on) return;
+    if (this.apple()) return this.run('beep', this.wav(name));
     try {
       const ctx = this.audio(); if (!ctx) return;
       const t0 = ctx.currentTime;
@@ -1290,29 +1327,27 @@ const Snd = {
 const sfx = n => { Snd.play(n); TG.haptic(n); };
 
 /* ---------- озвучка «Магазинчика» ---------- */
-// Все фразы записаны в один файл. Карта говорит, где какая лежит: [начало, длина] в секундах.
+// Все фразы записаны в один файл. Карта говорит, где какая лежит: [с какого байта, сколько байт].
 // Файл и карту собирает tools/build-voice.py. Нет файла или звук выключен — игра молчит и работает как раньше.
-const VOICE_MAP = /*VOICE_MAP*/{"ru":{"file":"voice-ru.mp3?v=7c0cbbdb","clips":{"Идём в магазинчик! Сколько тебе лет?":[0.33,2.667],"Заплати за покупку.":[3.207,1.564],"Что дороже?":[4.982,1.032],"Что дешевле?":[6.223,1.136],"Посчитай монетки. Хватит на покупку?":[7.569,2.771],"Цена":[10.55,0.719],"Ты даёшь":[11.48,0.813],"Сколько сдачи?":[12.502,1.251],"Что нужнее?":[13.964,1.143],"или":[15.316,0.607],"Попробуй ещё раз.":[16.133,1.356],"Многовато! Убери монетку.":[17.699,2.115],"Монеток слишком много. Возьми покрупнее.":[20.024,3.258],"Верно!":[23.492,0.766],"Получилось!":[24.469,1.026],"Хватит!":[25.704,0.849],"Не хватает":[26.764,1.086],"Сдача":[28.06,0.85],"Сначала покупают нужное. На приятное — если деньги останутся.":[29.119,4.748],"Покупки сделаны! Молодец!":[34.078,2.221],"Новая наклейка!":[36.508,1.307],"Новые наклейки!":[38.026,1.285],"Конфета":[39.52,0.918],"Карандаш":[40.648,0.874],"Яблоко":[41.732,0.897],"Морковка":[42.839,0.952],"Печенье":[44.001,0.906],"Шарик":[45.117,0.741],"Сок":[46.068,0.687],"Хлеб":[46.965,0.662],"Молоко":[47.837,0.841],"Тетрадь":[48.888,0.787],"Мороженое":[49.885,0.965],"Сыр":[51.06,0.577],"Мяч":[51.847,0.687],"Мишка":[52.745,0.758],"Машинка":[53.712,0.927],"Книга":[54.849,0.693],"Идёт дождь.":[55.752,0.967],"Зонт":[56.929,0.695],"На улице мороз.":[57.834,1.213],"Варежки":[59.258,0.881],"Очень хочется есть.":[60.349,1.59],"Суп":[62.148,0.627],"Наклейки":[62.985,0.982],"Тетрадь закончилась, а завтра в школу.":[64.177,2.853],"Обувь стала мала.":[67.24,1.388],"Обувь":[68.838,0.695],"Закончилась зубная паста.":[69.742,1.954],"Зубная паста":[71.906,1.253],"У тебя болит горло.":[73.37,1.425],"Лекарство":[75.004,1.01],"Нужно доехать до бабушки.":[76.224,1.865],"Билет":[78.299,0.697],"Чипсы":[79.206,0.787],"Дома перегорела лампочка.":[80.202,1.887],"Лампочка":[82.3,1.047],"Игра":[83.557,0.655],"Карандаш сломался, а на уроке рисование.":[84.422,2.991],"n1":[87.623,0.922],"n2":[88.756,1.006],"n3":[89.972,0.854],"n4":[91.036,1.101],"n5":[92.346,0.956],"n6":[93.512,1.159],"n7":[94.881,1.061],"n8":[96.151,1.143],"n9":[97.504,1.113],"n10":[98.827,1.128],"n11":[100.165,1.336],"n12":[101.711,1.349],"n13":[103.271,1.286],"n14":[104.767,1.47],"n15":[106.447,1.291],"n16":[107.949,1.391],"n17":[109.55,1.366],"n18":[111.126,1.481],"n19":[112.817,1.471],"n20":[114.498,1.25],"n21":[115.957,1.385],"n22":[117.552,1.393],"n23":[119.155,1.36],"n24":[120.725,1.464],"n25":[122.399,1.51],"n26":[124.119,1.58],"n27":[125.909,1.51],"n28":[127.628,1.61],"n29":[129.448,1.583],"n30":[131.241,1.118],"n31":[132.569,1.278],"n32":[134.057,1.286],"n33":[135.553,1.252],"n34":[137.016,1.357],"n35":[138.583,1.403],"n36":[140.196,1.473],"n37":[141.878,1.403],"n38":[143.491,1.503],"n39":[145.204,1.476],"n40":[146.89,1.112]}},"ba":{"file":"voice-ba.mp3?v=e133e800","clips":{"Идём в магазинчик! Сколько тебе лет?":[0.33,2.365],"Заплати за покупку.":[2.905,1.385],"Что дороже?":[4.5,1.552],"Что дешевле?":[6.262,1.605],"Посчитай монетки. Хватит на покупку?":[8.077,3.102],"Цена":[11.389,0.836],"Ты даёшь":[12.434,0.893],"Сколько сдачи?":[13.537,1.709],"Что нужнее?":[15.456,1.48],"или":[17.147,0.777],"Попробуй ещё раз.":[18.134,1.587],"Многовато! Убери монетку.":[19.931,2.493],"Монеток слишком много. Возьми покрупнее.":[22.634,2.887],"Верно!":[25.731,0.823],"Получилось!":[26.764,1.158],"Хватит!":[28.132,0.744],"Не хватает":[29.086,0.864],"Сдача":[30.16,0.877],"Сначала покупают нужное. На приятное — если деньги останутся.":[31.248,5.019],"Покупки сделаны! Молодец!":[36.477,2.505],"Новая наклейка!":[39.191,1.503],"Новые наклейки!":[40.905,1.699],"Конфета":[42.813,0.86],"Карандаш":[43.883,0.775],"Яблоко":[44.868,0.79],"Морковка":[45.868,0.798],"Печенье":[46.876,0.922],"Шарик":[48.008,0.747],"Сок":[48.965,0.706],"Хлеб":[49.882,0.972],"Молоко":[51.064,0.663],"Тетрадь":[51.937,0.973],"Мороженое":[53.12,0.932],"Сыр":[54.262,0.712],"Мяч":[55.184,0.657],"Мишка":[56.051,0.915],"Машинка":[57.177,0.892],"Книга":[58.279,0.825],"Идёт дождь.":[59.314,1.305],"Зонт":[60.829,1.005],"На улице мороз.":[62.043,1.163],"Варежки":[63.417,0.942],"Очень хочется есть.":[64.568,1.499],"Суп":[66.277,0.618],"Наклейки":[67.106,1.28],"Тетрадь закончилась, а завтра в школу.":[68.596,3.52],"Обувь стала мала.":[72.326,2.384],"Обувь":[74.92,1.253],"Закончилась зубная паста.":[76.383,1.602],"Зубная паста":[78.194,1.256],"У тебя болит горло.":[79.66,1.396],"Лекарство":[81.266,0.834],"Нужно доехать до бабушки.":[82.31,1.822],"Билет":[84.343,0.799],"Чипсы":[85.352,0.89],"Дома перегорела лампочка.":[86.452,2.115],"Лампочка":[88.776,1.185],"Игра":[90.171,0.841],"Карандаш сломался, а на уроке рисование.":[91.223,3.358],"n1":[94.791,0.873],"n2":[95.874,1.002],"n3":[97.086,0.87],"n4":[98.166,1.074],"n5":[99.45,0.924],"n6":[100.584,1.114],"n7":[101.908,0.992],"n8":[103.11,1.08],"n9":[104.4,1.002],"n10":[105.612,0.886],"n11":[106.708,1.112],"n12":[108.029,1.221],"n13":[109.461,1.196],"n14":[110.867,1.258],"n15":[112.335,1.181],"n16":[113.726,1.325],"n17":[115.261,1.25],"n18":[116.721,1.261],"n19":[118.192,1.32],"n20":[119.722,1.139],"n21":[121.07,1.417],"n22":[122.697,1.557],"n23":[124.464,1.458],"n24":[126.132,1.528],"n25":[127.87,1.493],"n26":[129.574,1.592],"n27":[131.375,1.51],"n28":[133.095,1.583],"n29":[134.888,1.595],"n30":[136.693,1.088],"n31":[137.991,1.279],"n32":[139.48,1.435],"n33":[141.126,1.371],"n34":[142.707,1.46],"n35":[144.377,1.321],"n36":[145.908,1.459],"n37":[147.577,1.396],"n38":[149.183,1.471],"n39":[150.863,1.49],"n40":[152.564,0.93]},"after":["Ты даёшь","Не хватает"]}}/*END_VOICE_MAP*/;
+const VOICE_MAP = /*VOICE_MAP*/{"ru":{"file":"voice-ru.mp3?v=8654b6db","clips":{"Идём в магазинчик! Сколько тебе лет?":[2925,21107],"Заплати за покупку.":[25913,12330],"Что дороже?":[40124,8150],"Что дешевле?":[49946,8986],"Посчитай монетки. Хватит на покупку?":[60813,22151],"Цена":[84636,5643],"Ты даёшь":[91951,6478],"Сколько сдачи?":[100310,9822],"Что нужнее?":[112013,8986],"или":[122671,4806],"Попробуй ещё раз.":[129358,10658],"Многовато! Убери монетку.":[141897,16718],"Монеток слишком много. Возьми покрупнее.":[160496,25913],"Верно!":[188081,6061],"Получилось!":[196022,8151],"Хватит!":[205844,6688],"Не хватает":[214413,8568],"Сдача":[224653,6687],"Сначала покупают нужное. На приятное — если деньги останутся.":[233221,37825],"Покупки сделаны! Молодец!":[272927,17554],"Новая наклейка!":[292362,10240],"Новые наклейки!":[304483,10240],"Конфета":[316395,7314],"Карандаш":[325381,6896],"Яблоко":[334158,7105],"Морковка":[342935,7523],"Печенье":[352130,7314],"Шарик":[361116,5852],"Сок":[368848,5434],"Хлеб":[375954,5224],"Молоко":[382850,6687],"Тетрадь":[391418,6061],"Мороженое":[399360,7523],"Сыр":[408764,4388],"Мяч":[415033,5433],"Мишка":[422138,6061],"Машинка":[429871,7314],"Книга":[439066,5433],"Идёт дождь.":[446171,7732],"Зонт":[455575,5642],"На улице мороз.":[462889,9613],"Варежки":[474174,7106],"Очень хочется есть.":[482951,12748],"Суп":[497371,5015],"Наклейки":[504058,7733],"Тетрадь закончилась, а завтра в школу.":[513671,22779],"Обувь стала мала.":[538122,11076],"Обувь":[550870,5642],"Закончилась зубная паста.":[558184,15464],"Зубная паста":[575529,9822],"У тебя болит горло.":[587232,11285],"Лекарство":[600189,8150],"Нужно доехать до бабушки.":[610011,14837],"Билет":[626520,5643],"Чипсы":[633835,6269],"Дома перегорела лампочка.":[641776,15046],"Лампочка":[658703,8150],"Игра":[668734,5016],"Карандаш сломался, а на уроке рисование.":[675631,23823],"n1":[701126,7314],"n2":[710321,7941],"n3":[719934,6897],"n4":[728502,8778],"n5":[738951,7524],"n6":[748355,9196],"n7":[759222,8360],"n8":[769462,8986],"n9":[780329,8777],"n10":[790778,8986],"n11":[801436,10658],"n12":[813975,10658],"n13":[826305,10240],"n14":[838426,11702],"n15":[851800,10240],"n16":[863712,11076],"n17":[876669,10867],"n18":[889208,11703],"n19":[902791,11703],"n20":[916166,10031],"n21":[927869,11076],"n22":[940617,11076],"n23":[953364,10867],"n24":[966112,11494],"n25":[979487,11912],"n26":[993071,12747],"n27":[1007490,11912],"n28":[1021283,12748],"n29":[1035702,12748],"n30":[1050122,8986],"n31":[1060780,10240],"n32":[1072692,10240],"n33":[1084604,10031],"n34":[1096306,10867],"n35":[1108845,11285],"n36":[1121802,11703],"n37":[1135177,11285],"n38":[1148133,11912],"n39":[1161926,11703],"n40":[1175301,8777]}},"ba":{"file":"voice-ba.mp3?v=9aeb792f","clips":{"Идём в магазинчик! Сколько тебе лет?":[2925,18808],"Заплати за покупку.":[23405,11076],"Что дороже?":[36153,12330],"Что дешевле?":[50364,12747],"Посчитай монетки. Хватит на покупку?":[64783,24869],"Цена":[91324,6687],"Ты даёшь":[99683,7105],"Сколько сдачи?":[108460,13584],"Что нужнее?":[123924,11703],"или":[137299,6269],"Попробуй ещё раз.":[145240,12748],"Многовато! Убери монетку.":[159660,19853],"Монеток слишком много. Возьми покрупнее.":[181185,23197],"Верно!":[206053,6479],"Получилось!":[214413,9195],"Хватит!":[225280,5851],"Не хватает":[232803,6896],"Сдача":[241580,6896],"Сначала покупают нужное. На приятное — если деньги останутся.":[250148,40124],"Покупки сделаны! Молодец!":[291944,20062],"Новая наклейка!":[313678,12121],"Новые наклейки!":[327471,13583],"Конфета":[342726,6896],"Карандаш":[351294,6061],"Яблоко":[359235,6270],"Морковка":[367177,6269],"Печенье":[375327,7314],"Шарик":[384313,5851],"Сок":[391836,5643],"Хлеб":[399360,7523],"Молоко":[408764,5224],"Тетрадь":[415660,7732],"Мороженое":[425273,7314],"Сыр":[434259,5643],"Мяч":[441782,5016],"Мишка":[448679,7105],"Машинка":[457665,7105],"Книга":[466442,6478],"Идёт дождь.":[474801,10240],"Зонт":[486922,7941],"На улице мороз.":[496535,9195],"Варежки":[507611,7314],"Очень хочется есть.":[516806,11912],"Суп":[530390,5015],"Наклейки":[537077,10240],"Тетрадь закончилась, а завтра в школу.":[548989,28003],"Обувь стала мала.":[578873,19017],"Обувь":[599562,10031],"Закончилась зубная паста.":[611265,12748],"Зубная паста":[625684,10031],"У тебя болит горло.":[637596,11076],"Лекарство":[650344,6687],"Нужно доехать до бабушки.":[658703,14420],"Билет":[675004,6269],"Чипсы":[682945,7105],"Дома перегорела лампочка.":[691931,16718],"Лампочка":[710530,9404],"Игра":[721606,6687],"Карандаш сломался, а на уроке рисование.":[729965,26750],"n1":[758595,6897],"n2":[767164,7941],"n3":[776986,6896],"n4":[785554,8568],"n5":[795794,7314],"n6":[804989,8777],"n7":[815438,7941],"n8":[825051,8568],"n9":[835500,7941],"n10":[845113,7105],"n11":[853890,8777],"n12":[864548,9613],"n13":[875833,9613],"n14":[887118,10031],"n15":[898821,9404],"n16":[910106,10449],"n17":[922226,10031],"n18":[933929,10031],"n19":[945841,10449],"n20":[957962,8986],"n21":[968829,11285],"n22":[981786,12329],"n23":[995996,11494],"n24":[1009371,12121],"n25":[1023164,11911],"n26":[1036747,12748],"n27":[1051167,12121],"n28":[1064960,12538],"n29":[1079379,12539],"n30":[1093799,8568],"n31":[1104039,10240],"n32":[1116160,11284],"n33":[1129116,11076],"n34":[1141864,11703],"n35":[1155239,10449],"n36":[1167568,11494],"n37":[1180734,11285],"n38":[1193691,11703],"n39":[1207066,11911],"n40":[1220649,7524]},"after":["Ты даёшь","Не хватает"]}}/*END_VOICE_MAP*/;
 const Voice = {
-  buf: null, lang: null, loading: null, nodes: [], last: [], turn: 0,
+  data: null, lang: null, loading: null, last: [], turn: 0,
   has() { return !!VOICE_MAP[LANG]; },
   load() {
-    const v = VOICE_MAP[LANG], ctx = Snd.audio();
-    if (!v || !ctx || typeof fetch !== 'function') return null;
+    const v = VOICE_MAP[LANG];
+    if (!v || typeof fetch !== 'function') return null;
     if (this.lang === LANG && this.loading) return this.loading;
     const lang = this.lang = LANG;
-    this.buf = null;
+    this.data = null;
     this.loading = fetch(v.file)
       .then(r => r.ok ? r.arrayBuffer() : Promise.reject())
-      .then(data => new Promise((ok, no) => ctx.decodeAudioData(data, ok, no)))
-      .then(buf => { if (this.lang === lang) this.buf = buf; })
+      .then(buf => { if (this.lang === lang) this.data = new Uint8Array(buf); })
       .catch(() => { if (this.lang === lang) this.loading = null; });
     return this.loading;
   },
   stop() {
     this.turn++;
-    for (const n of this.nodes) { try { n.stop(); } catch (e) {} }
-    this.nodes = [];
+    Snd.halt('voice');
   },
   // keys — фразы подряд; keep = false для коротких подсказок, которые не должна повторять кнопка «послушать ещё раз»
   say(keys, keep = true) {
@@ -1327,20 +1362,16 @@ const Voice = {
     for (let i = 0; i < keys.length - 1; i++) if (after.includes(keys[i])) { [keys[i], keys[i + 1]] = [keys[i + 1], keys[i]]; i++; }
     const turn = this.turn;
     const go = () => {
-      const ctx = Snd.audio();
-      if (!ctx || !this.buf || turn !== this.turn) return;
-      let at = ctx.currentTime + .05;
-      for (const k of keys) {
-        const c = v.clips[k];
-        if (!c) continue;
-        const src = ctx.createBufferSource();
-        src.buffer = this.buf; src.connect(ctx.destination);
-        src.start(at, Math.max(0, c[0]), c[1]);
-        this.nodes.push(src);
-        at += c[1] - .1;
-      }
+      if (!this.data || this.lang !== LANG || turn !== this.turn) return;
+      // вырезаем нужные фразы из общего файла и склеиваем в одну дорожку
+      const parts = keys.map(k => v.clips[k]).filter(Boolean).map(([at, n]) => this.data.subarray(at, at + n));
+      if (!parts.length) return;
+      const all = new Uint8Array(parts.reduce((sum, p) => sum + p.length, 0));
+      let at = 0;
+      for (const p of parts) { all.set(p, at); at += p.length; }
+      Snd.run('voice', 'data:audio/mpeg;base64,' + b64(all));
     };
-    if (this.buf && this.lang === LANG) go();
+    if (this.data && this.lang === LANG) go();
     else { const p = this.load(); if (p) p.then(go); }
   },
 };
@@ -1477,7 +1508,8 @@ function screenStart() {
     <p>${t('Шесть подозрительных сообщений и звонков. Разберись, где обман, собери улики и сбереги копилку.')}</p>
     ${qbest != null ? `<p class="note">${t('Твой рекорд: {a} из {b} очков.', { a: qbest, b: QUEST_MAX })}</p>` : ''}
     <button class="btn primary" data-act="quest">${t('Начать расследование →')}</button>
-  </section>`);
+  </section>
+  <p class="ver">${BUILD}</p>`);
 }
 
 function nextWeek() {
@@ -2371,7 +2403,7 @@ const actions = {
   qnext() { questNext(); },
   home() { sel.goal = null; screenStart(); },
   lang(d) { if (d.l !== LANG) { setLang(d.l); sfx('tap'); screenStart(); } },
-  sound(_, btn) { Snd.on = !Snd.on; store.set('kd_sound', Snd.on); btn.textContent = Snd.on ? '🔊' : '🔇'; if (Snd.on) Snd.wake(); else { Voice.stop(); Snd.rest(); } sfx('tap'); },
+  sound(_, btn) { Snd.on = !Snd.on; store.set('kd_sound', Snd.on); btn.textContent = Snd.on ? '🔊' : '🔇'; if (Snd.on) Snd.wake(); else { Voice.stop(); Snd.halt('beep'); } sfx('tap'); },
   hero(d) {
     P.hero = +d.i; saveProfile(); sfx('tap');
     app.querySelectorAll('.hero').forEach((b, i) => b.setAttribute('aria-pressed', i === P.hero));
@@ -2399,7 +2431,7 @@ const actions = {
 
 // звук на телефоне разрешено включать только в ответ на касание, поэтому будим его раньше остальных обработчиков
 for (const ev of ['touchend', 'click']) document.addEventListener(ev, () => Snd.wake(), true);
-document.addEventListener('visibilitychange', () => { if (document.hidden) { Voice.stop(); Snd.rest(); } });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { Voice.stop(); Snd.halt('beep'); } });
 app.addEventListener('click', e => {
   const b = e.target.closest('[data-act]');
   if (!b || b.disabled) return;
